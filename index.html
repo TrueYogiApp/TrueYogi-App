@@ -15022,8 +15022,8 @@ const isChallengeEnded = now >= endDatePlusOne;
 	  return;
 	}
 
-	// Only show green completed if streak >= 40
-	if (isChallengeEnded && challengeData.streakDays >= 40) {
+	// Only show green completed if streak >= 41
+	if (isChallengeEnded && challengeData.streakDays >= 41) {
 	  const badge = document.createElement('span');
 	  badge.className = 'session-time-badge px-2 py-1 rounded-full text-xs font-medium completed';
 	  badge.textContent = `${formatTime(session.time)} (${formatDuration(session.duration)})`;
@@ -15965,6 +15965,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // This is the actual meditation start that gets called after confirmation
 async function beginMeditationSession() {
+  // User has clicked/tapped to start, so allow/unmute
+  const bell = document.getElementById('bell');
+  if (bell) bell.muted = false;
+  
   startMeditationBackground();
   updateHideUiBtnVisibility();
   updateHideUiButtonVisibility();
