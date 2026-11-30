@@ -12953,6 +12953,9 @@ function closeWelcomeMessage() {
   stopMetatronMusic();
   document.getElementById('welcome-message').classList.add('hidden');
   document.body.classList.remove('modal-open'); // ADD THIS LINE - restore scroll
+  
+  const welcomeSound = new Audio('https://assets.trueyogi.app/assets/WelcomeBell.m4a');
+  welcomeSound.play().catch(() => {});
 }
 
 // Call this when your app initializes
