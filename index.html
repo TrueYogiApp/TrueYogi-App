@@ -6270,6 +6270,16 @@ html.particles-on, body.particles-on {
       flex-shrink: 0;
     ">Bhagavad Gita</button>
     
+	    <button id="filter-movies" class="filter-chip" style="
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.15);
+  color: #fef3c7;
+  padding: 8px 16px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 14px;
+  flex-shrink: 0;
+">🎞️ Movies</button>
     
     <!-- You can add more filters here -->
     <!-- <button id="filter-upanishads" class="filter-chip" style="flex-shrink:0;">🕉️ Upanishads</button> -->
@@ -6727,8 +6737,12 @@ function renderVideoList() {
   // Get current language
   const currentLang = localStorage.getItem('lang') || 'en';
 
-  // Filter by language first
-  let filteredVideos = videos.filter(v => (v.lang || 'en') === currentLang);
+	// Filter by language first - but Movies show in ALL langs
+	let filteredVideos = videos.filter(v => {
+	  if (v.type === 'movie' || v.category === 'movie') return true; // <-- movies in all langs
+	  if (!v.lang || v.lang === 'all') return true; // <-- lang "all" also shows everywhere
+	  return v.lang === currentLang;
+	});
   
   // Apply category filter
   if (currentVideoFilter === 'bhagavad-gita') {
@@ -6748,6 +6762,13 @@ function renderVideoList() {
     );
   }
 
+  // NEW: Movies filter
+  else if (currentVideoFilter === 'movies') {
+    filteredVideos = filteredVideos.filter(v => 
+      v.type === 'movie' || v.category === 'movie'
+    );
+  }
+  
   if (filteredVideos.length === 0) {
     container.innerHTML = '<div style="color:#f87171;padding:24px;text-align:center;">No videos for this category/language.</div>';
     return;
@@ -6789,7 +6810,8 @@ function renderVideoList() {
 function setupVideoFilters() {
   const filterAll = document.getElementById('filter-all-videos');
   const filterGita = document.getElementById('filter-bhagavad-gita');
-  const filterVasistha = document.getElementById('filter-vasistha-gita'); // NEW
+  const filterVasistha = document.getElementById('filter-vasistha-gita');
+  const filterMovies = document.getElementById('filter-movies'); // NEW
   
   if (filterAll) {
     filterAll.onclick = function() {
@@ -6807,11 +6829,19 @@ function setupVideoFilters() {
     };
   }
   
-  // NEW: Vasistha Gita button handler
   if (filterVasistha) {
     filterVasistha.onclick = function() {
       currentVideoFilter = 'vasistha-gita';
       updateFilterActiveState('vasistha-gita');
+      renderVideoList();
+    };
+  }
+
+  // NEW: Movies button handler - same as above
+  if (filterMovies) {
+    filterMovies.onclick = function() {
+      currentVideoFilter = 'movies';
+      updateFilterActiveState('movies');
       renderVideoList();
     };
   }
@@ -6820,20 +6850,24 @@ function setupVideoFilters() {
 function updateFilterActiveState(activeFilter) {
   const filterAll = document.getElementById('filter-all-videos');
   const filterGita = document.getElementById('filter-bhagavad-gita');
-  const filterVasistha = document.getElementById('filter-vasistha-gita'); // NEW
+  const filterVasistha = document.getElementById('filter-vasistha-gita');
+  const filterMovies = document.getElementById('filter-movies'); // NEW
   
   // Reset all
   if (filterAll) filterAll.classList.remove('filter-chip-active');
   if (filterGita) filterGita.classList.remove('filter-chip-active');
   if (filterVasistha) filterVasistha.classList.remove('filter-chip-active');
+  if (filterMovies) filterMovies.classList.remove('filter-chip-active');
   
   // Activate the selected one
   if (activeFilter === 'all' && filterAll) {
     filterAll.classList.add('filter-chip-active');
   } else if (activeFilter === 'bhagavad-gita' && filterGita) {
     filterGita.classList.add('filter-chip-active');
-  } else if (activeFilter === 'vasistha-gita' && filterVasistha) { // NEW
+  } else if (activeFilter === 'vasistha-gita' && filterVasistha) {
     filterVasistha.classList.add('filter-chip-active');
+  } else if (activeFilter === 'movies' && filterMovies) { // NEW
+    filterMovies.classList.add('filter-chip-active');
   }
 }
 
