@@ -4879,6 +4879,17 @@ html.particles-on, body.particles-on {
         autocomplete="off"
       />
       
+			  <label for="restorePassword" class="block text-sm font-medium text-gray-300 mb-2 mt-4">
+		  Backup Password
+		</label>
+		<input
+		  type="password"
+		  id="restorePassword"
+		  placeholder="Enter backup password you set"
+		  class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-white placeholder-gray-500 focus:outline-none focus:border-blue-500 transition"
+		  autocomplete="off"
+		/>
+
       <div id="restoreError" class="hidden mt-2 text-red-400 text-xs">
         <i class="fas fa-exclamation-circle mr-1"></i>
         <span id="restoreErrorMessage">Invalid OM User ID</span>
@@ -8925,21 +8936,48 @@ const BACKUP_KEYS = [
 // Backup function with translation support
 async function backupToCloud() {
   try {
-    // Ask user for their User ID
-    const omUserId = await showInputModal({
-      title: t('backup.function.modal.title'),
-      message: t('backup.function.modal.message'),
-      placeholder: t('backup.function.modal.placeholder'),
-      confirmText: t('backup.function.modal.confirmText'),
-      cancelText: t('backup.function.modal.cancelText'),
-      warning: t('backup.function.modal.warning'), // ← ADD THIS
-      warningClass: 'text-blue-500 text-sm mt-2' // ← ADD THIS for styling
-    });
-    
-    if (!omUserId) {
-      return; // User cancelled
+    // 1 modal: User ID + Backup Password together
+    // 1. Check if password already saved on this same device
+    const savedPassword = localStorage.getItem('backupPassword');
+
+    let omUserId = '';
+    let backupPassword = savedPassword || '';
+
+    if (savedPassword) {
+      // Same device - password already remembered, ask ONLY User ID
+      const result = await showInputModal({
+        title: t('backup.function.modal.title'),
+        message: t('backup.function.modal.message'),
+        placeholder: t('backup.function.modal.placeholder'),
+        confirmText: t('backup.function.modal.confirmText'),
+        cancelText: t('backup.function.modal.cancelText'),
+        warning: t('backup.function.modal.warning'),
+        warningClass: 'text-blue-500 text-sm mt-2'
+        // NO passwordPlaceholder here - we already have it
+      });
+      if (!result) return; // Cancel
+      omUserId = typeof result === 'object' ? result.value : result;
+    } else {
+      // First time on this device - ask User ID + Password together
+      const result = await showInputModal({
+        title: t('backup.function.modal.title'),
+        message: t('backup.function.modal.message'),
+        placeholder: t('backup.function.modal.placeholder'),
+        passwordPlaceholder: 'Set backup password (min 4 chars)',
+        confirmText: t('backup.function.modal.confirmText'),
+        cancelText: t('backup.function.modal.cancelText'),
+        warning: t('backup.function.modal.warning'),
+        warningClass: 'text-blue-500 text-sm mt-2'
+      });
+      if (!result || !result.value) return; // Cancel
+      omUserId = result.value;
+      backupPassword = result.password;
+      if (!backupPassword || backupPassword.length < 4) {
+        showToast('Enter backup password (min 4 chars)', 'error');
+        return;
+      }
     }
-    
+
     // Check if entered ID matches stored ID
     const storedId = localStorage.getItem('omUserId');
     if (!storedId || storedId !== omUserId) {
@@ -8951,7 +8989,7 @@ async function backupToCloud() {
         confirmText: t('backup.function.wrongid.confirmText'),
         cancelText: t('backup.function.wrongid.cancelText')
       });
-      return; // Stop backup
+      return;
     }
 
     // Collect data for backup
@@ -8959,11 +8997,8 @@ async function backupToCloud() {
     BACKUP_KEYS.forEach(key => {
       const value = localStorage.getItem(key);
       if (value !== null) {
-        try {
-          backupData[key] = JSON.parse(value);
-        } catch {
-          backupData[key] = value;
-        }
+        try { backupData[key] = JSON.parse(value); }
+        catch { backupData[key] = value; }
       }
     });
 
@@ -8976,24 +9011,23 @@ async function backupToCloud() {
     // Send to backend
     const response = await fetch('https://trueyogi-backend-knkq.onrender.com/api/backup', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         om_user_id: omUserId,
-        backup_data: backupData
+        backup_data: backupData,
+        backup_password: backupPassword
       })
     });
 
-    const result = await response.json();
+    const result2 = await response.json();
 
-    if (result.success) {
-      // Update last backup time
+    if (result2.success) {
       localStorage.setItem('lastBackupTime', new Date().toISOString());
+	  localStorage.setItem('backupPassword', backupPassword);
       updateBackupUI();
       showToast(t('backup.function.success'), 'success');
     } else {
-      showToast(t('backup.function.error') + ' ' + result.error, 'error');
+      showToast(t('backup.function.error') + ' ' + result2.error, 'error');
     }
 
   } catch (error) {
@@ -9010,19 +9044,30 @@ async function backupToCloud() {
 function showRestoreModal() {
   const modal = document.getElementById('restoreModal');
   const input = document.getElementById('restoreOmUserId');
+  const passInput = document.getElementById('restorePassword');
   const errorDiv = document.getElementById('restoreError');
-  
-  // Don't pre-fill - use placeholder from translations
+
+  // ID - always empty, user types
   input.value = '';
   input.placeholder = t('backup.function.modal.placeholder') || 'Enter your OM User ID';
-  
+
+  // Password - same device, auto-fill from saved
+  const savedPass = localStorage.getItem('backupPassword');
+  if (savedPass) {
+    passInput.value = savedPass;
+    passInput.placeholder = 'Saved on this device ✓';
+  } else {
+    passInput.value = '';
+    passInput.placeholder = 'Enter backup password you set';
+  }
+
   // Hide any previous errors
   errorDiv.classList.add('hidden');
-  
+
   // Show modal
   modal.classList.remove('hidden');
-  
-  // Focus on input
+
+  // Always focus ID first
   setTimeout(() => input.focus(), 100);
 }
 
@@ -9069,6 +9114,13 @@ async function performRestore() {
 	  return;
 	}
   
+	const restorePassword = document.getElementById('restorePassword')?.value?.trim();
+	if (!restorePassword) {
+	  errorMessage.textContent = 'Enter backup password';
+	  errorDiv.classList.remove('hidden');
+	  return;
+	}
+
   // Close error if open
   errorDiv.classList.add('hidden');
   
@@ -9080,7 +9132,7 @@ async function performRestore() {
 
   try {
     // Fetch backup from backend
-    const response = await fetch(`https://trueyogi-backend-knkq.onrender.com/api/backup/${encodeURIComponent(omUserId)}`);
+    const response = await fetch(`https://trueyogi-backend-knkq.onrender.com/api/backup/${encodeURIComponent(omUserId)}?password=${encodeURIComponent(restorePassword)}`);
     const result = await response.json();
 
     if (result.success && result.data) {
@@ -9151,53 +9203,66 @@ async function performRestore() {
 async function deleteBackup() {
   try {
     let omUserId = localStorage.getItem('omUserId');
-    
-	// If no OM User ID in localStorage, ask for it using modal
-	if (!omUserId) {
-	  const input = await showInputModal({
-		title: t('delete.function.modal.title'),
-		message: t('delete.function.modal.message'),
-		placeholder: t('delete.function.modal.placeholder'),
-		confirmText: t('delete.function.modal.confirmText'),
-		cancelText: t('delete.function.modal.cancelText')
-	  });
-	  
-	  if (!input) return;
-	  omUserId = input.trim();
-	}
-    
+    let backupPassword = '';
+
+    // If no ID in storage, ask ID + Password together in 1 modal
+    if (!omUserId) {
+      const result = await showInputModal({
+        title: t('delete.function.modal.title'),
+        message: t('delete.function.modal.message'),
+        placeholder: t('delete.function.modal.placeholder'),
+        passwordPlaceholder: 'Enter backup password',
+        confirmText: t('delete.function.modal.confirmText'),
+        cancelText: t('delete.function.modal.cancelText')
+      });
+      if (!result || !result.value) return;
+      omUserId = result.value.trim();
+      backupPassword = result.password || '';
+    } else {
+      // ID already known, ask only password
+      const passResult = await showInputModal({
+        title: 'Delete Backup',
+        message: 'Enter your backup password to delete this backup.',
+        placeholder: 'Backup password',
+        confirmText: 'Delete',
+        cancelText: 'Cancel'
+      });
+	  if (!passResult) return; // Cancel clicked — stop, no error
+      // showInputModal can return string here (no password field)
+      backupPassword = typeof passResult === 'object' ? passResult.value : passResult;
+    }
+
     if (!omUserId) {
       showToast(t('delete.function.error.noId'), 'error');
       return;
     }
+    if (!backupPassword) {
+      showToast('Enter backup password', 'error');
+      return;
+    }
 
-	const confirmed = await showConfirmModal({
-	  title: t('delete.function.confirmation.title'),
-	  message: t('delete.function.confirmation.message'),
-	  highlight: omUserId,
-	  details: t('delete.function.confirmation.details'),
-	  confirmText: t('delete.function.confirmation.confirmText'),
-	  cancelText: t('delete.function.confirmation.cancelText')
-	});
+    const confirmed = await showConfirmModal({
+      title: t('delete.function.confirmation.title'),
+      message: t('delete.function.confirmation.message'),
+      highlight: omUserId,
+      details: t('delete.function.confirmation.details'),
+      confirmText: t('delete.function.confirmation.confirmText'),
+      cancelText: t('delete.function.confirmation.cancelText')
+    });
+    if (!confirmed) return;
 
-	if (!confirmed) {
-	  return;
-	}
-
-    // Check if backup exists before deleting
     if (!localStorage.getItem('lastBackupTime')) {
       showToast(t('delete.function.error.notfound'), 'error');
       return;
     }
 
-    const response = await fetch(`https://trueyogi-backend-knkq.onrender.com/api/backup/${encodeURIComponent(omUserId)}`, {
+    const response = await fetch(`https://trueyogi-backend-knkq.onrender.com/api/backup/${encodeURIComponent(omUserId)}?password=${encodeURIComponent(backupPassword)}`, {
       method: 'DELETE'
     });
 
     const result = await response.json();
 
     if (result.success) {
-      // Clear the backup time from localStorage
       localStorage.removeItem('lastBackupTime');
       showToast(t('delete.function.success'), 'info');
       updateBackupUI();
@@ -9498,7 +9563,7 @@ function showConfirmModal({ title, message, highlight, details, confirmText = 'C
 }
 
 // Show input modal (returns Promise<string | null>)
-function showInputModal({ title, message, placeholder = '', confirmText = 'Confirm', cancelText = 'Cancel', warning = '', warningClass = 'text-blue-500 text-sm mt-2' }) {
+function showInputModal({ title, message, placeholder = '', confirmText = 'Confirm', cancelText = 'Cancel', warning = '', warningClass = 'text-blue-500 text-sm mt-2', passwordPlaceholder = '' }) {
   return new Promise((resolve) => {
     // Create overlay
     const overlay = document.createElement('div');
@@ -9549,6 +9614,12 @@ function showInputModal({ title, message, placeholder = '', confirmText = 'Confi
           placeholder="${placeholder}"
           autocomplete="off"
         />
+				${passwordPlaceholder ? `
+		<input type="password" id="modalPasswordInput"
+		  class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 mt-3 text-white placeholder-gray-500 focus:outline-none focus:border-blue-500 transition"
+		  placeholder="${passwordPlaceholder}"
+		  autocomplete="new-password"
+		/>` : ''}
 		${warningHTML}
       </div>
       <div style="display: flex; gap: 33px;">
@@ -9576,11 +9647,13 @@ function showInputModal({ title, message, placeholder = '', confirmText = 'Confi
     };
     
     // Handle confirm
-    const handleConfirm = () => {
-      const val = input.value.trim();
-      modal.remove();
-      resolve(val || null);
-    };
+	const handleConfirm = () => {
+	  const val = input.value.trim();
+	  const passEl = document.getElementById('modalPasswordInput');
+	  modal.remove();
+	  if (passEl) resolve({ value: val || null, password: passEl.value.trim() || null });
+	  else resolve(val || null);
+	};
     
     cancelBtn.addEventListener('click', handleCancel);
     okBtn.addEventListener('click', handleConfirm);
@@ -9589,13 +9662,15 @@ function showInputModal({ title, message, placeholder = '', confirmText = 'Confi
     setTimeout(() => input.focus(), 100);
     
     // Enter key submits
-    input.addEventListener('keydown', function(e) {
-      if (e.key === 'Enter') {
-        const val = this.value.trim();
-        modal.remove();
-        resolve(val || null);
-      }
-    });
+	input.addEventListener('keydown', function(e) {
+	  if (e.key === 'Enter') {
+		const val = this.value.trim();
+		const passEl = document.getElementById('modalPasswordInput');
+		modal.remove();
+		if (passEl) resolve({ value: val || null, password: passEl.value.trim() || null });
+		else resolve(val || null);
+	  }
+	});
     
     // Escape cancels
     const handleEscape = (e) => {
