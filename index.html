@@ -4879,7 +4879,7 @@ html.particles-on, body.particles-on {
         autocomplete="off"
       />
       
-			  <label for="restorePassword" class="block text-sm font-medium text-gray-300 mb-2 mt-4">
+			  <label for="restorePassword" id="restore-modal-password-label" class="block text-sm font-medium text-gray-300 mb-2 mt-4">
 		  Backup Password
 		</label>
 		<input
@@ -8963,7 +8963,7 @@ async function backupToCloud() {
         title: t('backup.function.modal.title'),
         message: t('backup.function.modal.message'),
         placeholder: t('backup.function.modal.placeholder'),
-        passwordPlaceholder: 'Set backup password (min 4 chars)',
+        passwordPlaceholder: t('backup.function.modal.passwordPlaceholder'),
         confirmText: t('backup.function.modal.confirmText'),
         cancelText: t('backup.function.modal.cancelText'),
         warning: t('backup.function.modal.warning'),
@@ -8973,7 +8973,7 @@ async function backupToCloud() {
       omUserId = result.value;
       backupPassword = result.password;
       if (!backupPassword || backupPassword.length < 4) {
-        showToast('Enter backup password (min 4 chars)', 'error');
+        showToast(t('backup.function.error.passwordShort'), 'error');
         return;
       }
     }
@@ -9047,6 +9047,7 @@ function showRestoreModal() {
   const passInput = document.getElementById('restorePassword');
   const errorDiv = document.getElementById('restoreError');
 
+  document.getElementById('restore-modal-password-label').textContent = t('restore.modal.password.label');
   // ID - always empty, user types
   input.value = '';
   input.placeholder = t('backup.function.modal.placeholder') || 'Enter your OM User ID';
@@ -9055,10 +9056,10 @@ function showRestoreModal() {
   const savedPass = localStorage.getItem('backupPassword');
   if (savedPass) {
     passInput.value = savedPass;
-    passInput.placeholder = 'Saved on this device ✓';
+    passInput.placeholder = t('backup.function.password.saved');
   } else {
     passInput.value = '';
-    passInput.placeholder = 'Enter backup password you set';
+    passInput.placeholder = t('restore.modal.password.placeholder');
   }
 
   // Hide any previous errors
@@ -9116,7 +9117,7 @@ async function performRestore() {
   
 	const restorePassword = document.getElementById('restorePassword')?.value?.trim();
 	if (!restorePassword) {
-	  errorMessage.textContent = 'Enter backup password';
+	  errorMessage.textContent = t('restore.function.error.passwordEmpty');
 	  errorDiv.classList.remove('hidden');
 	  return;
 	}
@@ -9176,6 +9177,10 @@ async function performRestore() {
       errorMessage.textContent = t('restore.function.error.notfound');
       errorDiv.classList.remove('hidden');
       input.focus();
+    } else if (result.error === 'Wrong backup password') {
+      errorMessage.textContent = t('restore.function.error.wrongPassword');
+      errorDiv.classList.remove('hidden');
+      showToast(t('restore.function.error.failed') + ' ' + t('restore.function.error.wrongPassword'), 'error');
     } else {
       showToast(t('restore.function.error.failed') + ' ' + result.error, 'error');
     }
@@ -9220,13 +9225,13 @@ async function deleteBackup() {
       backupPassword = result.password || '';
     } else {
       // ID already known, ask only password
-      const passResult = await showInputModal({
-        title: 'Delete Backup',
-        message: 'Enter your backup password to delete this backup.',
-        placeholder: 'Backup password',
-        confirmText: 'Delete',
-        cancelText: 'Cancel'
-      });
+	const passResult = await showInputModal({
+	  title: t('delete.function.modal.password.title'),
+	  message: t('delete.function.modal.password.message'),
+	  placeholder: t('delete.function.modal.password.placeholder'),
+	  confirmText: t('delete.function.modal.confirmText'),
+	  cancelText: t('delete.function.modal.cancelText')
+	});
 	  if (!passResult) return; // Cancel clicked — stop, no error
       // showInputModal can return string here (no password field)
       backupPassword = typeof passResult === 'object' ? passResult.value : passResult;
@@ -9237,7 +9242,7 @@ async function deleteBackup() {
       return;
     }
     if (!backupPassword) {
-      showToast('Enter backup password', 'error');
+      showToast(t('delete.function.error.passwordEmpty'), 'error');
       return;
     }
 
@@ -9266,6 +9271,8 @@ async function deleteBackup() {
       localStorage.removeItem('lastBackupTime');
       showToast(t('delete.function.success'), 'info');
       updateBackupUI();
+    } else if (result.error === 'Wrong backup password') {
+      showToast(t('delete.function.error.failed') + ' ' + t('delete.function.error.wrongPassword'), 'error');
     } else {
       showToast(t('delete.function.error.failed') + ' ' + result.error, 'error');
     }
