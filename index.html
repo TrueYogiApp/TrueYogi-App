@@ -26947,16 +26947,28 @@ async function showUserListPopup(users, parentPopup, x, y) {
           ${isCurrentUser ? 'background:#ffd70022;font-weight:bold;' : ''}
         ">
           <b style="flex-shrink:0;font-size:${isMobile ? '0.75rem' : '0.85rem'};">ID:</b>
-          <span style="
-            font-family:monospace; 
-            color:#ffd700; 
-            ${isCurrentUser ? 'font-weight:bold;' : ''};
-            white-space:nowrap;
-            overflow:hidden;
-            text-overflow:ellipsis;
-            max-width:${idMaxWidth};
-            font-size:${fontSize};
-          ">${getShortUserId(u.user_id)}</span>  
+		${(window.usernameCache && window.usernameCache[u.user_id]) ? `
+		  <span style="
+			color:#29D884;
+			font-weight:bold;
+			letter-spacing:1px;
+			white-space:nowrap;
+			overflow:hidden;
+			text-overflow:ellipsis;
+			font-size:${fontSize};
+		  ">${window.usernameCache[u.user_id]}</span>
+		` : `
+		  <span style="
+			font-family:monospace;
+			color:#ffd700;
+			${isCurrentUser ? 'font-weight:bold;' : ''};
+			white-space:nowrap;
+			overflow:hidden;
+			text-overflow:ellipsis;
+			max-width:${idMaxWidth};
+			font-size:${fontSize};
+		  ">${getShortUserId(u.user_id)}</span>
+		`}
           <img src="assets/clock.svg" style="
             width:${isMobile ? '14px' : '16px'}; 
             height:${isMobile ? '14px' : '16px'}; 
