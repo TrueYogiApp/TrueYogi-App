@@ -26953,8 +26953,7 @@ async function showUserListPopup(users, parentPopup, x, y) {
 			font-weight:bold;
 			letter-spacing:1px;
 			white-space:nowrap;
-			overflow:hidden;
-			text-overflow:ellipsis;
+			flex-shrink:0;
 			font-size:${fontSize};
 		  ">${window.usernameCache[u.user_id]}</span>
 		` : `
