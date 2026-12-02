@@ -4879,16 +4879,21 @@ html.particles-on, body.particles-on {
         autocomplete="off"
       />
       
-			  <label for="restorePassword" id="restore-modal-password-label" class="block text-sm font-medium text-gray-300 mb-2 mt-4">
+		<label for="restorePassword" id="restore-modal-password-label" class="block text-sm font-medium text-gray-300 mb-2 mt-4">
 		  Backup Password
 		</label>
-		<input
-		  type="password"
-		  id="restorePassword"
-		  placeholder="Enter backup password you set"
-		  class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-white placeholder-gray-500 focus:outline-none focus:border-blue-500 transition"
-		  autocomplete="off"
-		/>
+		<div style="position: relative;">
+		  <input
+			type="password"
+			id="restorePassword"
+			placeholder="Enter backup password you set"
+			class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 pr-11 text-white placeholder-gray-500 focus:outline-none focus:border-blue-500 transition"
+			autocomplete="off"
+		  />
+		  <button type="button" onclick="toggleRestorePassword()" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #9CA3AF; cursor: pointer; padding: 4px;">
+			<i id="restorePasswordEye" class="fas fa-eye"></i>
+		  </button>
+		</div>
 
       <div id="restoreError" class="hidden mt-2 text-red-400 text-xs">
         <i class="fas fa-exclamation-circle mr-1"></i>
@@ -9070,6 +9075,14 @@ function showRestoreModal() {
 
   // Always focus ID first
   setTimeout(() => input.focus(), 100);
+}
+
+function toggleRestorePassword() {
+  const input = document.getElementById('restorePassword');
+  const eye = document.getElementById('restorePasswordEye');
+  const isHidden = input.type === 'password';
+  input.type = isHidden ? 'text' : 'password';
+  eye.className = isHidden ? 'fas fa-eye-slash' : 'fas fa-eye';
 }
 
 // Close restore modal
