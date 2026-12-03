@@ -6522,41 +6522,24 @@ contentContainers.forEach(container => {
 });
 
 // Add scroll listener
-let headerHidden = false;
-let lastHeaderChangeAt = 0;
-
 contentContainers.forEach(container => {
   if (container) {
     container.addEventListener('scroll', function() {
-      // NEVER hide header in Live
-      if (this.id === 'live-list') {
-        showHeaderAndFooter();
-        return;
-      }
-
       const currentScroll = this.scrollTop;
-
-      // FIX 1: At bottom, do nothing - stop fighting
-      const atBottom = (this.scrollHeight - currentScroll - this.clientHeight) < 10;
-      if (atBottom) return;
-
-      // FIX 2: Need 60px move to change header - ignore 1px flicker
-      if (Math.abs(currentScroll - lastHeaderChangeAt) < 60) {
-        lastScrollTop = currentScroll;
-        return;
-      }
-
-      if (currentScroll > lastScrollTop && currentScroll > 30 && !headerHidden) {
+      
+      if (currentScroll > lastScrollTop && currentScroll > 30) {
         hideHeaderAndFooter();
-        headerHidden = true;
-        lastHeaderChangeAt = currentScroll;
-      } else if (currentScroll < lastScrollTop && headerHidden) {
+      } else if (currentScroll < lastScrollTop) {
         showHeaderAndFooter();
-        headerHidden = false;
-        lastHeaderChangeAt = currentScroll;
       }
       
       lastScrollTop = currentScroll;
+      
+      if (currentScroll > 0) {
+        hideHeaderAndFooter();
+      } else {
+        showHeaderAndFooter();
+      }
     }, { passive: true });
   }
 });
@@ -6614,7 +6597,7 @@ contentContainers.forEach(container => {
       const scrollPosition = this.scrollTop;
       
       // Show button when scrolled down more than 200px
-      if (scrollPosition > 30) {
+      if (scrollPosition > 1) {
         scrollToTopBtn.classList.add('show');
         scrollToTopBtn.style.display = 'flex';
       } else {
