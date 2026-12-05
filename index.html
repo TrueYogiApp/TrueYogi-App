@@ -7704,13 +7704,13 @@ function getYouTubeEmbed(videoId) {
 function renderSeedsWithFilter() {
   const container = document.getElementById('seeds-container');
   const currentUserId = localStorage.getItem('omUserId') || '';
-  
+
   // Filter data
   let filteredData = seedsData;
   if (showMySeedsOnly && currentUserId) {
     filteredData = seedsData.filter(post => post.om_user_id === currentUserId);
   }
-  
+
   if (filteredData.length === 0) {
     container.innerHTML = `
       <div style="color:#94a3b8;text-align:center;padding:40px;">
@@ -7719,33 +7719,41 @@ function renderSeedsWithFilter() {
     `;
     return;
   }
-  
+
   const currentUserIdForRender = currentUserId;
-  
+  const myName = localStorage.getItem('username') || '';
+
   function truncateUserId(userId) {
     if (!userId) return '';
     if (userId.length <= 6) return userId;
     return userId.substring(0, 3) + '...' + userId.substring(userId.length - 3);
   }
-  
+
+  // Helper: get display name for a post
+  function getDisplayName(post) {
+    // My post -> use my CURRENT name from localStorage (ICROWNMAN)
+    if (post.om_user_id === currentUserIdForRender && myName) return myName;
+    // Other's post -> use cache if we have it, else old author, else ID
+    if (window.usernameCache && window.usernameCache[post.om_user_id]) return window.usernameCache[post.om_user_id];
+    if (post.author) return post.author;
+    return truncateUserId(post.om_user_id);
+  }
+
   container.innerHTML = filteredData.map(post => {
     const canDelete = canPost() && post.om_user_id === currentUserIdForRender;
     const youtubeId = extractYouTubeUrl(post.content);
-    
-	// Clean content - remove YouTube URL from text (including all query parameters)
-	let displayContent = post.content;
-	if (youtubeId) {
-	  // Remove youtube.com/watch?v=... with any query params
-	  displayContent = displayContent.replace(/https?:\/\/(?:www\.)?youtube\.com\/watch\?v=[a-zA-Z0-9_-]{11}(?:&[^&\s]*)*/g, '');
-	  // Remove youtu.be/... with any query params
-	  displayContent = displayContent.replace(/https?:\/\/(?:www\.)?youtu\.be\/[a-zA-Z0-9_-]{11}(?:\?[^\s]*)?/g, '');
-	  // Remove youtube.com/shorts/... with any query params (NEW)
-	  displayContent = displayContent.replace(/https?:\/\/(?:www\.)?youtube\.com\/shorts\/[a-zA-Z0-9_-]{11}(?:\?[^\s]*)?/g, '');
-	  // Remove any remaining query strings that might be left
-	  displayContent = displayContent.replace(/\?si=[a-zA-Z0-9_-]+/g, '');
-	  displayContent = displayContent.trim();
-	}
-    
+    const displayName = getDisplayName(post);
+
+    // Clean content - remove YouTube URL from text (including all query parameters)
+    let displayContent = post.content;
+    if (youtubeId) {
+      displayContent = displayContent.replace(/https?:\/\/(?:www\.)?youtube\.com\/watch\?v=[a-zA-Z0-9_-]{11}(?:&[^&\s]*)*/g, '');
+      displayContent = displayContent.replace(/https?:\/\/(?:www\.)?youtu\.be\/[a-zA-Z0-9_-]{11}(?:\?[^\s]*)?/g, '');
+      displayContent = displayContent.replace(/https?:\/\/(?:www\.)?youtube\.com\/shorts\/[a-zA-Z0-9_-]{11}(?:\?[^\s]*)?/g, '');
+      displayContent = displayContent.replace(/\?si=[a-zA-Z0-9_-]+/g, '');
+      displayContent = displayContent.trim();
+    }
+
     return `
       <div style="background:rgba(40,38,70,0.5);border-radius:12px;padding:16px;margin-bottom:16px;position:relative;">
         <div style="display:flex;gap:10px;align-items:center;margin-bottom:4px;">
@@ -7753,8 +7761,8 @@ function renderSeedsWithFilter() {
           <span style="color:#64748b;font-size:12px;">${formatDate(post.created_at)}</span>
         </div>
         ${post.om_user_id ? `
-          <div class="rainbow-number" style="font-size:13px;margin-bottom:10px;opacity:0.8;">
-            ${truncateUserId(post.om_user_id)}
+          <div style="font-size:13px;margin-bottom:10px;opacity:0.8;color:#29D884;font-weight:bold;letter-spacing:1px;">
+            ${displayName}
           </div>
         ` : ''}
         ${post.image_url ? `
@@ -7769,7 +7777,7 @@ function renderSeedsWithFilter() {
         ` : ''}
         ${youtubeId ? getYouTubeEmbed(youtubeId) : ''}
         ${displayContent ? `<div style="color:#e2e8f0;line-height:1.6;white-space:pre-wrap;">${displayContent}</div>` : ''}
-        
+
         <!-- Delete button at bottom right -->
         ${canDelete ? `
           <div style="display:flex;justify-content:flex-end;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.05);">
@@ -7782,7 +7790,7 @@ function renderSeedsWithFilter() {
               cursor:pointer;
               font-size:12px;
               transition:all 0.2s;
-            ">🗑️ Delete</button>
+            ">🗑 Delete</button>
           </div>
         ` : ''}
       </div>
@@ -25661,6 +25669,12 @@ userIdDisplay.onclick = async function(e) {
       .maybeSingle();
     if (prefData?.twitter_handle) userTwitterHandle = prefData.twitter_handle;
     if (prefData?.username) userUsername = prefData.username;
+	// Save locally so Seeds / user list can use it without DB call
+	if (userUsername) {
+	  localStorage.setItem('username', userUsername);
+	  window.usernameCache = window.usernameCache || {};
+	  window.usernameCache[userId] = userUsername;
+	}
   } catch (err) { console.warn('Could not load prefs:', err); }
 
   const userRow = livePresenceRows.find(row => row.user_id === userId);
@@ -26004,6 +26018,9 @@ st.textContent = `#current-user-mins-popup.breath-running>*:not(#breath-practice
       if (error) { saveNameBtn.innerText='Error'; saveNameBtn.style.background='#ff4444'; setTimeout(()=>{saveNameBtn.innerText='Save'; saveNameBtn.style.background='#fde68a';},1500); }
       else {
         userUsername = name;
+		localStorage.setItem('username', name);
+		window.usernameCache = window.usernameCache || {};
+        window.usernameCache[userId] = name;		
 		if (window.refreshGridIdDisplay) window.refreshGridIdDisplay();
         saveNameBtn.innerText='Saved!'; saveNameBtn.style.background='#29D884';
         const savedText = popup.querySelector('#saved-name-text');
