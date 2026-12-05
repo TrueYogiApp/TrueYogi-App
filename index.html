@@ -7647,21 +7647,22 @@ function toggleMySeeds() {
 
 // Helper function to check if content contains a YouTube link and extract video ID
 function extractYouTubeUrl(content) {
-  // Match YouTube URLs (youtube.com/watch?v=, youtu.be/, youtube.com/shorts/, youtube.com/embed/)
+  // Match YouTube URLs (youtube.com/watch?v=, youtu.be/, youtube.com/shorts/, youtube.com/embed/, youtube.com/live/)
   const patterns = [
     /(?:https?:\/\/)?(?:www\.)?youtube\.com\/watch\?v=([a-zA-Z0-9_-]{11})/,
     /(?:https?:\/\/)?(?:www\.)?youtu\.be\/([a-zA-Z0-9_-]{11})/,
-    /(?:https?:\/\/)?(?:www\.)?youtube\.com\/shorts\/([a-zA-Z0-9_-]{11})/,  // <-- ADD THIS LINE for Shorts
-    /(?:https?:\/\/)?(?:www\.)?youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/
+    /(?:https?:\/\/)?(?:www\.)?youtube\.com\/shorts\/([a-zA-Z0-9_-]{11})/,
+    /(?:https?:\/\/)?(?:www\.)?youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/,
+    /(?:https?:\/\/)?(?:www\.)?youtube\.com\/live\/([a-zA-Z0-9_-]{11})/  // <-- ADD THIS for Live
   ];
-  
+
   for (const pattern of patterns) {
     const match = content.match(pattern);
     if (match) {
-      return match[1]; // Return the video ID
+      return match[1];
     }
   }
-  return null; // No YouTube link found
+  return null;
 }
 
 // Generate YouTube embed HTML with proper thumbnail display
@@ -7752,13 +7753,10 @@ async function renderSeedsWithFilter() {
 	// Clean content - remove YouTube URL from text (including all query parameters)
 	let displayContent = post.content;
 	if (youtubeId) {
-	  // Remove youtube.com/watch?v=... with any query params
 	  displayContent = displayContent.replace(/https?:\/\/(?:www\.)?youtube\.com\/watch\?v=[a-zA-Z0-9_-]{11}(?:&[^&\s]*)*/g, '');
-	  // Remove youtu.be/... with any query params
 	  displayContent = displayContent.replace(/https?:\/\/(?:www\.)?youtu\.be\/[a-zA-Z0-9_-]{11}(?:\?[^\s]*)?/g, '');
-	  // Remove youtube.com/shorts/... with any query params (NEW)
 	  displayContent = displayContent.replace(/https?:\/\/(?:www\.)?youtube\.com\/shorts\/[a-zA-Z0-9_-]{11}(?:\?[^\s]*)?/g, '');
-	  // Remove any remaining query strings that might be left
+	  displayContent = displayContent.replace(/https?:\/\/(?:www\.)?youtube\.com\/live\/[a-zA-Z0-9_-]{11}(?:\?[^\s]*)?/g, '');
 	  displayContent = displayContent.replace(/\?si=[a-zA-Z0-9_-]+/g, '');
 	  displayContent = displayContent.trim();
 	}
