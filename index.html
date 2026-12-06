@@ -25029,13 +25029,8 @@ window.toggleAstralSilence = async function(userId) {
     const currentStatus = await getAstralSilenceStatus(userId);
     const newStatus = !currentStatus;
     
-    const { error } = await supabase
-      .from('user_preferences')
-      .upsert({
-        user_id: userId,
-        astral_silence: newStatus,
-        updated_at: new Date().toISOString()
-      }, { onConflict: 'user_id' });
+	const r = await fetch('https://trueyogi-backend-knkq.onrender.com/api/user-preferences/astral', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: userId, astral_silence: newStatus }) });
+	const { error } = r.ok ? {} : { error: true };
       
     if (error) throw error;
     
@@ -26015,7 +26010,8 @@ st.textContent = `#current-user-mins-popup.breath-running>*:not(#breath-practice
       const input = popup.querySelector('#username-input');
       let name = input.value.trim().toUpperCase().replace(/[^A-Z0-9 ]/g, '').substring(0,12);
       if (name.length > 0 && name.length < 3) { saveNameBtn.innerText='Too short'; saveNameBtn.style.background='#ff4444'; setTimeout(()=>{saveNameBtn.innerText='Save'; saveNameBtn.style.background='#fde68a';},1500); return; }
-      const { error } = await supabase.from('user_preferences').upsert({ user_id: userId, username: name || null }, { onConflict: 'user_id' });
+      const r = await fetch('https://trueyogi-backend-knkq.onrender.com/api/user-preferences/username', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: userId, username: name }) });
+	  const { error } = r.ok ? {} : { error: true };
       if (error) { saveNameBtn.innerText='Error'; saveNameBtn.style.background='#ff4444'; setTimeout(()=>{saveNameBtn.innerText='Save'; saveNameBtn.style.background='#fde68a';},1500); }
       else {
         userUsername = name;
