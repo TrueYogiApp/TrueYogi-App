@@ -23168,20 +23168,13 @@ function hideReturnConfirm() {
 }
 
 async function confirmCancelStillness() {
-  // Yes — play OM sound, force restart + retry once if blocked
+  // Play OM sound on Yes click
   const omEl = document.getElementById('om-sound');
   if (omEl) {
-    try { omEl.pause(); } catch(e) {}
     omEl.muted = false;
     omEl.volume = 1;
     omEl.currentTime = 0;
-    try {
-      const p = omEl.play();
-      if (p) p.catch(() => {
-        // Retry once after 200ms - fixes the "once in a while no sound" case
-        setTimeout(() => { omEl.currentTime = 0; omEl.play().catch(()=>{}); }, 200);
-      });
-    } catch(e) {}
+    omEl.play();
   }
 
   const nowISO = new Date().toISOString();
@@ -23201,7 +23194,7 @@ async function confirmCancelStillness() {
   const btn = document.getElementById('return-btn');
   if (conf) conf.style.display = 'none';
   if (btn) btn.style.display = 'inline-block';
-  
+
   if (typeof startHeartbeat === 'function') startHeartbeat();
   if (typeof fetchPresenceRowsAndRender === 'function') fetchPresenceRowsAndRender();
 }
