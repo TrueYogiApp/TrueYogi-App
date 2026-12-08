@@ -23168,14 +23168,10 @@ function hideReturnConfirm() {
 }
 
 async function confirmCancelStillness() {
-  // Play OM sound on Yes click
-  const omEl = document.getElementById('om-sound');
-  if (omEl) {
-    omEl.muted = false;
-    omEl.volume = 1;
-    omEl.currentTime = 0;
-    omEl.play();
-  }
+  // Play OM sound on Yes click - fresh audio, not shared om-sound
+  const a = new Audio('https://assets.trueyogi.app/assets/aum.m4a');
+  a.volume = 1;
+  a.play();
 
   const nowISO = new Date().toISOString();
   await fetch(`${API_BASE_URL}/api/stillness/cancel`, {
