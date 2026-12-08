@@ -7533,7 +7533,7 @@ function renderLiveList() {
       </div>
       <div style="flex:1;">
         <div style="font-weight:bold;font-size:1.08rem;color:#fffbe5;">${item.name}</div>
-         ${item.liveTimeIST ? `<div style="color:#eadb7d;font-size:0.85rem;margin-top:3px;font-weight:600;">🕐${formatLiveTime(item.liveTimeIST, item.liveDays)}</div>` : ''}
+         ${item.liveTimeIST ? `<div style="color:#eadb7d;font-size:0.85rem;margin-top:3px;font-weight:600;">🕐 ${formatLiveTime(item.liveTimeIST, item.liveDays)}</div>` : ''}
         <button onclick="openChannelLivePlayer('${item.channelId}','${item.name}','${item.handle}')" class="mode-btn"
           style="margin-top:7px;padding:5px 14px;background:#28a745;color:#fff;border-radius:16px;border:none;cursor:pointer;font-size:0.92rem;font-weight:bold;box-shadow:0 0 12px #28a74522;">
           Tune In
@@ -23168,9 +23168,21 @@ function hideReturnConfirm() {
 }
 
 async function confirmCancelStillness() {
-  // Yes — now do the real cancel, your old code exactly
+  // Yes — play OM sound, force restart + retry once if blocked
   const omEl = document.getElementById('om-sound');
-  if (omEl) { omEl.muted = false; omEl.volume = 1; omEl.currentTime = 0; omEl.play().catch(()=>{}); }
+  if (omEl) {
+    try { omEl.pause(); } catch(e) {}
+    omEl.muted = false;
+    omEl.volume = 1;
+    omEl.currentTime = 0;
+    try {
+      const p = omEl.play();
+      if (p) p.catch(() => {
+        // Retry once after 200ms - fixes the "once in a while no sound" case
+        setTimeout(() => { omEl.currentTime = 0; omEl.play().catch(()=>{}); }, 200);
+      });
+    } catch(e) {}
+  }
 
   const nowISO = new Date().toISOString();
   await fetch(`${API_BASE_URL}/api/stillness/cancel`, {
@@ -23182,11 +23194,9 @@ async function confirmCancelStillness() {
   document.getElementById('stillness-picker').style.display = 'block';
   document.getElementById('stillness-active').style.display = 'none';
 
-  // NEW: Show header again immediately, don't wait for reopen
   const header = document.getElementById('stillness-header');
   if (header) header.style.display = 'block';
 
-  // NEW: Reset Yes/No back to I have returned for next time
   const conf = document.getElementById('return-confirm');
   const btn = document.getElementById('return-btn');
   if (conf) conf.style.display = 'none';
