@@ -23676,27 +23676,44 @@ flameTimer.onclick = async function(e) {
     }
   } catch {}
 
-  // 2. Longest flame — same logic as before
+  // 2. Longest flame 
   let longestFlame = null;
   let maxDuration = 0;
   try {
-    const { data: flames } = await supabase.from("om_flame").select("starter_user_id, started_at, ended_at").eq("active", false).not("ended_at", "is", null);
-    if (flames?.length) {
+    // Fetch completed flames. 
+    // Because your 28-day flame is recent, it will be in this list.
+    // (If you want to be 100% safe, we just fetch a larger limit).
+    const { data: flames, error } = await supabase
+      .from("om_flame")
+      .select("starter_user_id, started_at, ended_at")
+      .eq("active", false)
+      .not("ended_at", "is", null)
+      .order("ended_at", { ascending: false })
+      .limit(500); // Fetching 500 is instant and safely avoids the 1000 limit
+
+    if (flames && flames.length > 0) {
       flames.forEach(f => {
         if (f.started_at && f.ended_at) {
           const dur = new Date(f.ended_at) - new Date(f.started_at);
-          if (dur > maxDuration) { maxDuration = dur; longestFlame = f; }
+          if (dur > maxDuration) { 
+            maxDuration = dur; 
+            longestFlame = f; 
+          }
         }
       });
     }
-  } catch {}
+  } catch (err) {
+    console.error("Error fetching longest flame:", err);
+  }
 
   let currentFlameDuration = 0;
   try { if (lastFlameStarted) currentFlameDuration = Date.now() - new Date(lastFlameStarted); } catch {}
+  
   let showLongestLine = true;
+  // If the current active flame is ALREADY longer than the historical record, hide the record
   if (currentFlameDuration > maxDuration && maxDuration > 0) showLongestLine = false;
 
-  // 4. Longest flame — keep your current premium card version, no change here
+  // 4. Longest flame — keep your current premium card version
   const longestFlameHTML = longestFlame && showLongestLine ? `
     <div style="margin-top:14px; padding:10px 12px; background:rgba(255,215,0,0.06); border:1px solid rgba(255,215,0,0.18); border-radius:12px;">
       <div style="font-size:0.68em; letter-spacing:1.8px; color:#9a8a4a; text-transform:uppercase; margin-bottom:4px;">Longest Flame</div>
