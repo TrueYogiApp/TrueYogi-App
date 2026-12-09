@@ -25508,7 +25508,7 @@ async function showAllFlameKeepersForPeriod(flameStartedAt, flameEndedAt, starte
       <div style="padding:8px 8px; display:flex; align-items:center; gap:6px; background:rgba(255,215,0,0.10); border:1px solid rgba(255,215,0,0.25); border-radius:10px; font-weight:bold; margin-bottom:8px;">
         <span style="font-size:1.05em;">★</span>
         <img src="https://flagcdn.com/w20/${starterCode}.png" style="width:20px;height:15px;border-radius:2px;box-shadow:0 0 2px #000;">
-        <span style="font-size:1.02em; color:#FFD700; font-weight:bold; text-shadow:0 0 8px rgba(255,255,255,0.3); max-width:110px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${displayName(starterUserId)}</span>
+        <span style="font-size:1.02em; color:#FFD700; font-weight:bold; text-shadow:0 0 8px rgba(255,255,255,0.3); flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${displayName(starterUserId)}</span>
         <img src="assets/clock.svg" style="width:15px; height:15px; vertical-align:middle; opacity:0.8;">
         <span style="color:#FFD700; font-weight:bold; font-size:0.9em;">${formatDurationGrid(userDurations[starterUserId] || 0)} • Kindler</span>
       </div>
@@ -25523,7 +25523,7 @@ async function showAllFlameKeepersForPeriod(flameStartedAt, flameEndedAt, starte
       <div style="border-bottom:1px solid rgba(255,255,255,0.07); padding:7px 4px; display:flex; align-items:center; gap:6px; ${isCurrentUser ? 'background:rgba(255,215,0,0.10); border-radius:8px; font-weight:bold;' : ''}">
         <span style="color:#888; font-size:0.85em; min-width:16px; text-align:center;">${index + 1}</span>
         <img src="https://flagcdn.com/w20/${code}.png" style="width:19px;height:14px;border-radius:2px;box-shadow:0 0 2px #000;">
-        <span style="font-size:0.95em; letter-spacing:0.3px; color:${isCurrentUser ? '#fff' : '#FFD700'}; ${isCurrentUser ? 'font-weight:bold;text-shadow:0 0 8px #fff;' : ''} max-width:110px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${displayName(id)}</span>
+        <span style="font-size:0.95em; letter-spacing:0.3px; color:${isCurrentUser ? '#fff' : '#FFD700'}; ${isCurrentUser ? 'font-weight:bold;text-shadow:0 0 8px #fff;' : ''} flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${displayName(id)}</span>
         <img src="assets/clock.svg" style="width:14px; height:14px; vertical-align:middle; opacity:0.7;">
         <span style="color:${isCurrentUser ? '#fff' : '#bbea6a'}; font-size:0.88em; ${isCurrentUser ? 'font-weight:bold;' : ''}">${formatDurationGrid(userDurations[id])}</span>
       </div>
