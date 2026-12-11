@@ -23310,7 +23310,20 @@ async function breathShowHistory() {
     rows = JSON.parse(localStorage.getItem('breathHistory') || '[]').slice(0, 5);
   }
   if (!rows.length) { box.innerHTML = ''; return; }
-  box.innerHTML = '<div style="color:#fde68a;margin-bottom:4px;">Recent • Longer = deeper</div>' + rows.slice(0, 5).map(r => {
+
+  // Best = longest session = deepest
+  let best = rows[0];
+  rows.forEach(r => { if (r.duration_seconds > best.duration_seconds) best = r; });
+  const bestDate = new Date(best.created_at).toLocaleDateString([], { day:'numeric', month:'short', year:'numeric' });
+  const targetBreaths = best.breath_count + 1;
+
+  box.innerHTML =
+    '<div style="background:rgba(255,215,0,0.10);border:1px solid rgba(255,215,0,0.4);border-radius:10px;padding:10px;margin-bottom:10px;text-align:center;">'
+    + '<div style="color:#fde68a;font-size:0.85em;letter-spacing:1px;">✦ YOUR BEST ✦</div>'
+    + '<div style="color:#fff;font-size:1.1em;font-weight:800;margin:4px 0;">' + best.breath_count + ' ' + (best.breath_count === 1 ? 'breath' : 'breaths') + ' • ' + Math.floor(best.duration_seconds/60) + 'm ' + (best.duration_seconds%60) + 's</div>'
+    + '<div style="font-size:0.85em;">' + bestDate + '</div>'
+    + '</div>'
+    + '<div style="color:#fde68a;margin-bottom:4px;">Recent • Longer = deeper</div>' + rows.slice(0, 5).map(r => {
     const d = new Date(r.created_at).toLocaleDateString([], { day:'numeric', month:'short', year:'numeric' });
     return '<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #222;"><span>' + r.breath_count + ' ' + (r.breath_count === 1 ? 'breath' : 'breaths') + '</span><span>' + Math.floor(r.duration_seconds/60) + 'm ' + (r.duration_seconds%60) + 's • ' + d + '</span></div>';
   }).join('');
@@ -25809,8 +25822,8 @@ userIdDisplay.onclick = async function(e) {
 	<!-- ===== BREATH AWARENESS - CLEAN ===== -->
 	<div id="breath-practice" style="margin-top:16px;padding:16px;background:rgba(255,215,0,0.06);border:1px solid rgba(255,215,0,0.25);border-radius:12px;text-align:center;">
 	  <div style="font-size:0.85em;color:#fde68a;letter-spacing:1px;">BREATH AWARENESS</div>
-	  <div style="font-size:0.78em;color:#9a9a9a;margin:6px 0 12px;">One breath = In + Out.<br> Count with awareness.</div>
-   
+	  <div style="font-size:0.78em;color:#9a9a9a;margin:6px 0 12px;">One breath = RaMa.<br>Ra = In breath, Ma = Out breath.<br>Breathe with awareness.</div>
+	 
 	  <div id="breath-picker">
 	  <div style="display:flex;gap:8px;justify-content:center;margin-bottom:12px;">
 		<button onclick="breathSelect(5,this)" class="breath-opt" style="background:#fde68a;color:#000;border:none;border-radius:20px;padding:8px 16px;cursor:pointer;font-weight:700;">5</button>
@@ -25829,12 +25842,12 @@ userIdDisplay.onclick = async function(e) {
 	  <div id="breath-live" style="display:none;">
 		<div id="breath-count-big" style="font-size:2.2em;color:#fff;font-weight:800;">5 breaths</div>
 		<div id="breath-aw-timer" style="font-size:2.4em;color:#29D884;margin:10px 0;font-weight:700;">00:00</div>
-		<div style="font-size:1.05em;color:#fff;font-weight:500;line-height:1.5;margin-top:4px;">Eyes closed... just observe your natural<br>breath...</div>
-		<div style="font-size:0.9em;color:#aaa;line-height:1.6;margin-top:14px;">Let it come, let it go...<br>Stop when you finish.</div>
+		<div style="font-size:1.05em;color:#fff;font-weight:500;line-height:1.5;margin-top:4px;">Eyes closed...<br>In — Ra...<br>Out — Ma...</div>
+		<div style="font-size:0.9em;color:#aaa;line-height:1.6;margin-top:14px;">Let RaMa breathe you.<br>Stop when you finish.</div>
 		<button onclick="breathStop()" class="mode-btn" style="margin-top:16px;background:#fde68a;color:#000;border:none;border-radius:20px;padding:12px 36px;cursor:pointer;font-weight:800;font-size:1em;">■ Stop</button>
 	  </div>
 
-	    <div id="breath-done" style="display:none;margin-top:12px;background:rgba(41,216,132,0.08);border:1px solid rgba(41,216,132,0.35);border-radius:12px;padding:14px 10px;">
+		<div id="breath-done" style="display:none;margin-top:12px;background:rgba(41,216,132,0.08);border:1px solid rgba(41,216,132,0.35);border-radius:12px;padding:14px 10px;">
 		<div style="font-size:1.1em;color:#fde68a;">✨ Complete</div>
 		<div id="breath-result" style="color:#fff;margin:8px 0;"></div>
 		<button onclick="breathReset()" class="mode-btn" style="background:rgba(255,255,255,0.08);color:#fff;border:1px solid rgba(255,215,0,0.3);border-radius:20px;padding:8px 18px;cursor:pointer;">Again</button>
@@ -25845,6 +25858,7 @@ userIdDisplay.onclick = async function(e) {
 	  <div id="breath-history" style="display:none;text-align:left;font-size:0.8em;color:#aaa;margin-top:6px;"></div>
 	</div>
 	</div>
+
 	
 	<!-- ===== STAY IN THE FLAME (optional) ===== -->
 	<div style="margin-top:16px; padding:14px; background:rgba(255,215,0,0.06); border:1px solid rgba(255,215,0,0.25); border-radius:12px; text-align:center;">
