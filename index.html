@@ -3544,6 +3544,18 @@ html.particles-on, body.particles-on {
 
 </style>
   
+<style>
+.breath-nose-wrap{position:relative;width:120px;height:110px;margin:6px auto 2px;}
+.breath-nose{font-size:52px;line-height:1;filter:drop-shadow(0 0 12px rgba(253,230,138,0.25));animation:noseBreathe 6s ease-in-out infinite;}
+@keyframes noseBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.breath-flow{position:absolute;left:50%;transform:translateX(-50%);font-size:0.85em;font-weight:800;letter-spacing:1px;opacity:0;}
+.flow-ra{bottom:16px;color:#fde68a;animation:flowRa 6s ease-in-out infinite;}
+.flow-ma{bottom:16px;color:#29D884;animation:flowMa 6s ease-in-out infinite;}
+@keyframes flowRa{0%{transform:translate(-50%,14px);opacity:0}15%{opacity:1}45%{transform:translate(-50%,-10px);opacity:1}50%,100%{transform:translate(-50%,-14px);opacity:0}}
+@keyframes flowMa{50%{transform:translate(-50%,-10px);opacity:0}65%{opacity:1}95%{transform:translate(-50%,14px);opacity:1}100%{transform:translate(-50%,18px);opacity:0}}
+</style>
+
+  
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.86.2/dist/umd/supabase.min.js"></script>
 <script>
   // Regular script - executes IMMEDIATELY
@@ -25842,6 +25854,11 @@ userIdDisplay.onclick = async function(e) {
 	  <div id="breath-live" style="display:none;">
 		<div id="breath-count-big" style="font-size:2.2em;color:#fff;font-weight:800;">5 breaths</div>
 		<div id="breath-aw-timer" style="font-size:2.4em;color:#29D884;margin:10px 0;font-weight:700;">00:00</div>
+		<div class="breath-nose-wrap">
+		  <div class="breath-nose">👃</div>
+		  <div class="breath-flow flow-ra">RA ↑</div>
+		  <div class="breath-flow flow-ma">MA ↓</div>
+		</div>
 		<div style="font-size:1.05em;color:#fff;font-weight:500;line-height:1.5;margin-top:4px;">Eyes closed...<br>In — Ra...<br>Out — Ma...</div>
 		<div style="font-size:0.9em;color:#aaa;line-height:1.6;margin-top:14px;">Let RaMa breathe you.<br>Stop when you finish.</div>
 		<button onclick="breathStop()" class="mode-btn" style="margin-top:16px;background:#fde68a;color:#000;border:none;border-radius:20px;padding:12px 36px;cursor:pointer;font-weight:800;font-size:1em;">■ Stop</button>
