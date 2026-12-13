@@ -78,7 +78,7 @@ function getUnlockedChakraIndex(currentDay) {
 
 // Draw 7 chakra petals from bottom to top
 const chakraColors = [
-    {hue: 360, name: "Root"},      // Red (bottom)
+    {hue: 0, name: "Root"},      // Red (bottom)
     {hue: 30, name: "Sacral"},     // Orange
     {hue: 60, name: "Solar"},      // Yellow
     {hue: 120, name: "Heart"},     // Green
@@ -966,7 +966,7 @@ function drawTwelveStrandDNA(ctx, centerX, centerY, dnaRadius, dnaNodes, rotatio
     {hue: 120}, // Green - Heart
     {hue: 60},  // Yellow - Solar
     {hue: 30},  // Orange - Sacral
-    {hue: 360}, // Red - Root
+    {hue: 0}, // Red - Root
   ];
   // Map day to unlocked strands (up to 10)
 let unlockedStrands = 0;
