@@ -9105,6 +9105,15 @@ function toggleRestorePassword() {
   eye.className = isHidden ? 'fas fa-eye-slash' : 'fas fa-eye';
 }
 
+function toggleBackupPassword() {
+  const el = document.getElementById('modalPasswordInput');
+  const eye = document.getElementById('backupPasswordEye');
+  if (!el || !eye) return;
+  const show = el.type === 'password';
+  el.type = show ? 'text' : 'password';
+  eye.className = show ? 'fas fa-eye-slash' : 'fas fa-eye';
+}
+
 // Close restore modal
 function closeRestoreModal() {
   document.getElementById('restoreModal').classList.add('hidden');
@@ -9654,12 +9663,18 @@ function showInputModal({ title, message, placeholder = '', confirmText = 'Confi
           placeholder="${placeholder}"
           autocomplete="off"
         />
-				${passwordPlaceholder ? `
-		<input type="password" id="modalPasswordInput"
-		  class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 mt-3 text-white placeholder-gray-500 focus:outline-none focus:border-blue-500 transition"
-		  placeholder="${passwordPlaceholder}"
-		  autocomplete="new-password"
-		/>` : ''}
+		${passwordPlaceholder ? `
+		<div style="position: relative; margin-top: 12px;">
+		  <input type="password" id="modalPasswordInput"
+			class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-white placeholder-gray-500 focus:outline-none focus:border-blue-500 transition"
+			style="padding-right: 40px;"
+			placeholder="${passwordPlaceholder}"
+			autocomplete="new-password"
+		  />
+		  <button type="button" onclick="toggleBackupPassword()" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #9CA3AF; cursor: pointer; padding: 4px;">
+			<i id="backupPasswordEye" class="fas fa-eye"></i>
+		  </button>
+		</div>` : ''}
 		${warningHTML}
       </div>
       <div style="display: flex; gap: 33px;">
@@ -23852,7 +23867,7 @@ document.addEventListener('click', function(e) {
       box-shadow:0 0 20px rgba(255,215,0,0.15), 0 10px 30px rgba(0,0,0,0.5);
       z-index:10060;
       opacity:0; transition:opacity 0.2s;
-      pointer-events:auto; cursor:pointer;
+      pointer-events:auto;
       width: min(92vw, 280px);
     `;
     document.body.appendChild(awarenessTooltip);
