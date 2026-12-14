@@ -27036,6 +27036,7 @@ async function showUserListPopup(users, parentPopup, x, y) {
 			font-size:${fontSize};
 		  ">${getShortUserId(u.user_id)}</span>
 		`}
+		  ${astralIconHtml}
           <img src="assets/clock.svg" style="
             width:${isMobile ? '14px' : '16px'}; 
             height:${isMobile ? '14px' : '16px'}; 
@@ -27048,7 +27049,6 @@ async function showUserListPopup(users, parentPopup, x, y) {
             white-space:nowrap;
             font-size:${isMobile ? '0.75rem' : '0.85rem'};
           ">${duration}</span>
-          ${astralIconHtml}
         </div>
       `;
     }
