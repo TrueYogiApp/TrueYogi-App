@@ -5446,6 +5446,7 @@ html.particles-on, body.particles-on {
       <option value="music6.m4a">Ambient yoga</option>
       <option value="music7.m4a">Gayatri mantra</option>
       <option value="music8.m4a">Lalitha sahasranamam</option>
+	  <option value="music9.m4a" data-langs="te">Prime-creator-000</option>
       <option id="music-choice-custom-option" value="__custom__">${t('music.choice.custom')}</option>
     </select>
     <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-400">
@@ -8705,6 +8706,45 @@ function closeEncouragementModal() {
 
 
 
+/// MUSIC BASED ON LANG ///
+let _allMusicOptions = null;
+
+function updateMusicOptions(lang) {
+  const musicSelect = document.getElementById('music-choice');
+  if (!musicSelect) return;
+
+  // Save original list once, so we never lose removed options
+  if (!_allMusicOptions) {
+    _allMusicOptions = Array.from(musicSelect.options);
+  }
+
+  const currentLang = (lang || '').toLowerCase().split('-')[0]; // 'te-IN' -> 'te'
+  const currentValue = musicSelect.value;
+
+  // Rebuild dropdown in original order, keeping only allowed ones
+  musicSelect.innerHTML = '';
+  _allMusicOptions.forEach(opt => {
+    const allowed = opt.getAttribute('data-langs');
+    if (!allowed) {
+      musicSelect.appendChild(opt); // all languages
+    } else {
+      const langs = allowed.toLowerCase().split(',').map(s => s.trim());
+      if (langs.includes(currentLang)) {
+        musicSelect.appendChild(opt);
+      }
+    }
+  });
+
+  // If selected music is not allowed in this language, fall back to first
+  if (!Array.from(musicSelect.options).some(o => o.value === currentValue)) {
+    musicSelect.value = musicSelect.options[0]?.value || '';
+    musicSelect.dispatchEvent(new Event('change'));
+  } else {
+    musicSelect.value = currentValue;
+  }
+}
+
+
 /// LANG AND FAQ AUTOHIDE ///
 const langBox = document.getElementById('lang-switch-container');
 const faqTab = document.getElementById('faq-tab');
@@ -8746,7 +8786,7 @@ function showLang() {
   langHideTimer = setTimeout(() => {
     if (langBox) langBox.classList.remove('show');
     if (faqTab) faqTab.classList.remove('show');
-  }, 3000);
+  }, 6000);
 }
 
 function startHold(e) {
@@ -9947,6 +9987,7 @@ function switchInstallTab(tab) {
 // Define music that require minimum duration
 const MUSIC_MIN_DURATION = {
   'music8.m4a': 1800,    // Lalitha-Sahasranamam - 30+ minutes
+  'music9.m4a': 1800,  
   // Add more as needed:
   // 'music7.m4a': 900,  // Gayatri-mantra - 15+ minutes
   // 'music5.m4a': 780,  // Tibetian-bowls - 13+ minutes
@@ -18404,6 +18445,7 @@ async function setLanguage(lang) {
   renderPDFList();
   renderLiveList();  
   updateBackupUI();
+  updateMusicOptions(lang);
   await loadQuotes();
 }
 
