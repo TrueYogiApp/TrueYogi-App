@@ -2,7 +2,7 @@
 
 const APP_VERSION = '1.2.0';
 const CACHE_NAME = `TrueYogi-App-${APP_VERSION}`;
-const PERMANENT_CACHE_NAME = 'TrueYogi-Permanent-v2'; 
+const PERMANENT_CACHE_NAME = 'TrueYogi-Permanent-v3'; 
 
 // Permanent assets that rarely change
 const AUDIO_ASSETS = [
