@@ -71,7 +71,8 @@ const PERMANENT_ASSETS = [
   '/js/walkthrough.js',  
   '/js/serviceworker.js',  
   '/js/particles.js',  
-  '/js/meditationguide.js'    
+  '/js/meditationguide.js',
+  '/js/meditationcanvas.js'  
 ];
 
 // App files that change more often
