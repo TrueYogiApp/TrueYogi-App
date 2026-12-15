@@ -7487,25 +7487,22 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 // Convert "21:30" IST to user's local time, e.g. Canada = 11:00 AM
-function formatLiveTime(liveTimeIST, liveDays) {
+function formatLiveTime(liveTimeIST) {
   if (!liveTimeIST) return '';
   const parts = liveTimeIST.split(':');
   const h = parseInt(parts[0], 10);
   const m = parseInt(parts[1] || '0', 10);
   if (isNaN(h)) return '';
 
-  // IST is UTC+5:30, so UTC = IST - 5:30
   const now = new Date();
   const utcDate = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), h - 5, m - 30));
-  const localTime = utcDate.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 
-  // IST label in 12h for reference, e.g. 9:30 PM IST
-  let h12 = h % 12; if (h12 === 0) h12 = 12;
-  const ampm = h >= 12 ? 'PM' : 'AM';
-  const istLabel = `${h12}:${String(m).padStart(2,'0')} ${ampm} IST`;
+  let localTime = utcDate.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: true });
 
-  const days = liveDays ? liveDays + ' • ' : '';
-  return `${days}${localTime} (${istLabel})`;
+  // Force AM / PM capital: 11:00 a.m. -> 11:00 AM, 4:00 pm -> 4:00 PM
+  localTime = localTime.replace(/a\.?m\.?/i, 'AM').replace(/p\.?m\.?/i, 'PM');
+
+  return localTime;
 }
 
 // Live lang check - same idea as PDF, but "all" / missing = show everywhere
@@ -19417,7 +19414,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const clickY = e.touches ? e.touches[0].clientY : e.clientY;
     const dist = Math.sqrt(Math.pow(centerX - clickX, 2) + Math.pow(centerY - clickY, 2));
 
-    if (dist < 33) {
+    if (dist < 51) {
       // Resume audio context if needed (usually for iOS)
       if (!window.audioContextResumed && window.webkitAudioContext) {
         const context = new (window.AudioContext || window.webkitAudioContext)();
