@@ -158,7 +158,7 @@ const progressInterval = setInterval(() => {
       else text.textContent = t('launching_modal_progress_finishing');
     }
     
-    if (progress >= 85) { 
+    if (progress >= 95) { 
       clearInterval(progressInterval);
       // Update status to show we're waiting for SW
       const statusMsg = document.getElementById('status-message');
@@ -174,87 +174,71 @@ const progressInterval = setInterval(() => {
       localStorage.setItem('trueyogi_install_started', 'true');
       
       // Register SW WITHOUT page reload
-		navigator.serviceWorker.register('/sw.js')
-		  .then((registration) => {
-			console.log('SW registration started');
-
-			function finishInstall() {
-			  clearInterval(progressInterval);
-			  const bar = document.getElementById('install-progress-bar');
-			  const percent = document.getElementById('progress-percent');
-			  const text = document.getElementById('progress-text');
-			  const statusMsg = document.getElementById('status-message');
-			  if (bar) bar.style.width = '100%';
-			  if (percent) percent.textContent = '100%';
-			  if (text) text.textContent = 'Complete!';
-			  if (statusMsg) {
-				statusMsg.textContent = t('spaceship_ready_status');
-				statusMsg.style.color = '#4CAF50';
-				statusMsg.style.opacity = '1';
-			  }
-			  localStorage.setItem('trueyogi_offline_installed', 'true');
-			  localStorage.removeItem('trueyogi_install_started');
-			  stopFastStorageMonitoring();
-			  updateFaqButton();
-			  onOfflineModeInstalled();
-			  setTimeout(() => {
-				if (loadingMsg.parentNode) loadingMsg.remove();
-				showDownloadSuccessNotification();
-			  }, 1500);
-			}
-
-			// Case 1: Already installed — finish right away, don't wait
-			if (registration.active && !registration.installing) {
-			  // Give real download a little time, then finish
-			  navigator.serviceWorker.ready.then(() => finishInstall());
-			  return;
-			}
-
-			// Case 2: Installing or waiting — listen to whichever exists
-			const sw = registration.installing || registration.waiting;
-			if (sw) {
-			  // If already installed, finish now
-			  if (sw.state === 'installed' || sw.state === 'activated') {
-				finishInstall();
-				return;
-			  }
-			  sw.addEventListener('statechange', () => {
-				console.log('SW state:', sw.state);
-				if (sw.state === 'installed' || sw.state === 'activated') {
-				  finishInstall();
-				}
-			  });
-			}
-
-			// Case 3: New version found later
-			registration.addEventListener('updatefound', () => {
-			  const newSw = registration.installing;
-			  if (newSw) {
-				newSw.addEventListener('statechange', () => {
-				  if (newSw.state === 'installed' || newSw.state === 'activated') {
-					finishInstall();
-				  }
-				});
-			  }
-			});
-
-			// Safety: never stuck forever — after 3 min, finish anyway if SW is ready
-			setTimeout(() => {
-			  if (document.getElementById('install-progress-bar')) {
-				navigator.serviceWorker.ready.then(() => finishInstall()).catch(() => {});
-			  }
-			}, 180000);
-		  })
-		  .catch((error) => {
-			console.error('SW registration failed:', error);
-			clearInterval(progressInterval);
-			const statusMsg = document.getElementById('status-message');
-			if (statusMsg) {
-			  statusMsg.textContent = '❌ Installation failed. Please try again.';
-			  statusMsg.style.color = '#f44336';
-			}
-			setTimeout(() => { if (loadingMsg.parentNode) loadingMsg.remove(); }, 3000);
-		  });
+      navigator.serviceWorker.register('/sw.js')
+        .then((registration) => {
+          console.log('SW registration started');
+          
+          // Listen for installation completion
+          if (registration.installing) {
+            const sw = registration.installing;
+            
+            sw.addEventListener('statechange', () => {
+              console.log('SW state:', sw.state);
+              
+              if (sw.state === 'installed') {
+                // Installation complete
+                clearInterval(progressInterval);
+                
+                const bar = document.getElementById('install-progress-bar');
+                const percent = document.getElementById('progress-percent');
+                const text = document.getElementById('progress-text');
+                const statusMsg = document.getElementById('status-message');
+                
+                if (bar) bar.style.width = '100%';
+                if (percent) percent.textContent = '100%';
+                if (text) text.textContent = 'Complete!';
+                if (statusMsg) {
+                  statusMsg.textContent = t('spaceship_ready_status');
+                  statusMsg.style.color = '#4CAF50';
+                  statusMsg.style.opacity = '1';
+                }
+                
+                // Mark as installed
+                localStorage.setItem('trueyogi_offline_installed', 'true');
+                localStorage.removeItem('trueyogi_install_started');
+                
+				stopFastStorageMonitoring();
+                // Update FAQ button immediately
+                updateFaqButton();
+				onOfflineModeInstalled();
+                
+                // Show success notification after 1 second
+                setTimeout(() => {
+                  if (loadingMsg.parentNode) {
+                    loadingMsg.remove();
+                  }
+                  showDownloadSuccessNotification();
+                }, 1500);
+              }
+            });
+          }
+        })
+        .catch((error) => {
+          console.error('SW registration failed:', error);
+          clearInterval(progressInterval);
+          
+          const statusMsg = document.getElementById('status-message');
+          if (statusMsg) {
+            statusMsg.textContent = '❌ Installation failed. Please try again.';
+            statusMsg.style.color = '#f44336';
+          }
+          
+          setTimeout(() => {
+            if (loadingMsg.parentNode) {
+              loadingMsg.remove();
+            }
+          }, 3000);
+        });
       
       // Fallback: If something goes wrong, still allow manual refresh
       setTimeout(() => {
