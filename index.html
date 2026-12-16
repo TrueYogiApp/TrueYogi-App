@@ -3552,6 +3552,27 @@ html.particles-on, body.particles-on {
 }
 
 
+/* Small popup, big text */
+#live-meditators-tooltip {
+  width: min(90vw, 340px) !important;
+  padding: 14px 16px 12px !important;
+  font-size: 18px !important;
+}
+
+#live-meditators-tooltip-text {
+  font-size: 22px !important;
+}
+
+#live-meditators-list {
+  font-size: 18px !important;
+}
+
+#live-meditators-list table td {
+  font-size: 18px !important;
+  padding-top: 10px !important;
+  padding-bottom: 10px !important;
+}
+
 </style>
   
 <style>
@@ -7487,25 +7508,22 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 // Convert "21:30" IST to user's local time, e.g. Canada = 11:00 AM
-function formatLiveTime(liveTimeIST, liveDays) {
+function formatLiveTime(liveTimeIST) {
   if (!liveTimeIST) return '';
   const parts = liveTimeIST.split(':');
   const h = parseInt(parts[0], 10);
   const m = parseInt(parts[1] || '0', 10);
   if (isNaN(h)) return '';
 
-  // IST is UTC+5:30, so UTC = IST - 5:30
   const now = new Date();
   const utcDate = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), h - 5, m - 30));
-  const localTime = utcDate.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 
-  // IST label in 12h for reference, e.g. 9:30 PM IST
-  let h12 = h % 12; if (h12 === 0) h12 = 12;
-  const ampm = h >= 12 ? 'PM' : 'AM';
-  const istLabel = `${h12}:${String(m).padStart(2,'0')} ${ampm} IST`;
+  let localTime = utcDate.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: true });
 
-  const days = liveDays ? liveDays + ' • ' : '';
-  return `${days}${localTime} (${istLabel})`;
+  // Force AM / PM capital: 11:00 a.m. -> 11:00 AM, 4:00 pm -> 4:00 PM
+  localTime = localTime.replace(/a\.?m\.?/i, 'AM').replace(/p\.?m\.?/i, 'PM');
+
+  return localTime;
 }
 
 // Live lang check - same idea as PDF, but "all" / missing = show everywhere
@@ -16065,10 +16083,9 @@ async function updateLiveCount(forceRefresh = false) {
 <tr${isCurrentUser ? ` style="background:#191b36;border-radius:7px;"` : ''}>
   <td style="padding:0 4px 0 0;color:${isCurrentUser ? '#fff' : '#777777'};font-weight:${isCurrentUser ? '700' : '400'}; display: flex; gap: 5px; align-items: center; justify-content: space-between;">
     <span style="color:#fde68a;">${i + 1}.</span>
-    <span style="color:${color};">ID:</span>
     <span style="color:${color};">${shortId}</span>${userMode}
     <img src="/assets/chakra.svg" alt="Chakra Spinner" class="chakra-spinner" style="
-      height: 14px; width: 14px; animation: rotate 1.5s infinite linear; filter: drop-shadow(0px 0px 3px ${color});
+      height: 24px; width: 24px; animation: rotate 1.5s infinite linear; filter: drop-shadow(0px 0px 3px ${color});
     "/>
     ${isCurrentUser ? "<span class='pulsing-star' style='color:#facc15;font-size:1.2em;'>⭐️</span>" : ""}
   </td>
@@ -16085,69 +16102,63 @@ async function updateLiveCount(forceRefresh = false) {
   }
 }
 
-// Tooltip toggle with 15-second refresh (not 1 second)
+// Tooltip toggle — TAP ONLY, no hover, no auto-close
 document.addEventListener('DOMContentLoaded', function() {
   const trigger = document.querySelector('.live-count-tooltip-trigger');
   const parent = document.querySelector('.live-tooltip-parent');
   const tooltip = document.getElementById('live-meditators-tooltip');
-  
-  if (!trigger || !parent) return;
-  
+  if (!trigger || !parent || !tooltip) return;
+
   let liveUpdateInterval = null;
-  
+
   function startLiveUpdates() {
     if (liveUpdateInterval) clearInterval(liveUpdateInterval);
-    // Update immediately
     updateLiveCount();
-    // Update every 15 seconds (NOT every second)
     liveUpdateInterval = setInterval(() => updateLiveCount(true), 15000);
   }
-  
+
   function stopLiveUpdates() {
     if (liveUpdateInterval) {
       clearInterval(liveUpdateInterval);
       liveUpdateInterval = null;
     }
   }
-  
-  const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
-  
-  if (isTouchDevice) {
-    trigger.addEventListener('click', function(e) {
-      e.stopPropagation();
-      const isActive = parent.classList.contains('active');
-      
-      if (!isActive) {
-        parent.classList.add('active');
-        startLiveUpdates();
-      } else {
-        parent.classList.remove('active');
-        stopLiveUpdates();
-      }
-    });
-    
-    document.addEventListener('click', function(e) {
-      if (!parent.contains(e.target)) {
-        parent.classList.remove('active');
-        stopLiveUpdates();
-      }
-    });
-    
-    if (tooltip) {
-      tooltip.addEventListener('click', function(e) {
-        e.stopPropagation();
-      });
-    }
-  } else {
-    parent.addEventListener('mouseenter', function() {
-      startLiveUpdates();
-    });
-    
-    parent.addEventListener('mouseleave', function() {
-      stopLiveUpdates();
-    });
+
+  function openPopup() {
+    parent.classList.add('active');
+    tooltip.classList.add('show');
+    startLiveUpdates();
   }
+
+  function closePopup() {
+    parent.classList.remove('active');
+    tooltip.classList.remove('show');
+    stopLiveUpdates();
+  }
+
+  // Tap count = toggle — same on mobile + desktop
+  trigger.addEventListener('click', function(e) {
+    e.stopPropagation();
+    if (tooltip.classList.contains('show')) {
+      closePopup();
+    } else {
+      openPopup();
+    }
+  });
+
+  // Tap inside popup = DON'T close
+  tooltip.addEventListener('click', function(e) {
+    e.stopPropagation();
+  });
+
+  // Tap outside = close
+  document.addEventListener('click', function(e) {
+    if (!parent.contains(e.target)) {
+      closePopup();
+    }
+  });
 });
+
 
 
 function updateLiveCountVisibility() {
@@ -19417,7 +19428,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const clickY = e.touches ? e.touches[0].clientY : e.clientY;
     const dist = Math.sqrt(Math.pow(centerX - clickX, 2) + Math.pow(centerY - clickY, 2));
 
-    if (dist < 33) {
+    if (dist < 51) {
       // Resume audio context if needed (usually for iOS)
       if (!window.audioContextResumed && window.webkitAudioContext) {
         const context = new (window.AudioContext || window.webkitAudioContext)();
