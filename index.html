@@ -14218,21 +14218,22 @@ function restoreActiveSessionUI() {
     backgroundAudio = bgMusicPlayer;
     if (backgroundAudio) {
       const elapsedTime = Math.floor((Date.now() - startTime) / 1000);
-      backgroundAudio.currentTime = Math.min(elapsedTime, backgroundAudio.duration || Infinity);
+      backgroundAudio.onloadedmetadata = () => {
+        if (backgroundAudio.duration && isFinite(backgroundAudio.duration)) {
+          backgroundAudio.currentTime = elapsedTime % backgroundAudio.duration;
+        }
+      };
 
       const playAudio = async () => {
         try {
-          // Only resume if audioContext exists and has resume function
           if (audioContext && typeof audioContext.resume === 'function') {
             await audioContext.resume();
           }
-          // Only play if backgroundAudio exists and has play function
           if (backgroundAudio && typeof backgroundAudio.play === 'function') {
 		    backgroundAudio.loop = true;
             await backgroundAudio.play();
           }
         } catch (e) {
-          // Silently ignore errors about null resume/play
           if (!(e && e.message && e.message.includes('resume'))) {
             console.log("Restore play error:", e);
           }
