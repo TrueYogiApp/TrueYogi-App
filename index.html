@@ -14218,11 +14218,16 @@ function restoreActiveSessionUI() {
     backgroundAudio = bgMusicPlayer;
     if (backgroundAudio) {
       const elapsedTime = Math.floor((Date.now() - startTime) / 1000);
-      backgroundAudio.onloadedmetadata = () => {
+      const seekToElapsed = () => {
         if (backgroundAudio.duration && isFinite(backgroundAudio.duration)) {
           backgroundAudio.currentTime = elapsedTime % backgroundAudio.duration;
         }
       };
+      if (backgroundAudio.readyState >= 1) {
+        seekToElapsed();
+      } else {
+        backgroundAudio.onloadedmetadata = seekToElapsed;
+      }
 
       const playAudio = async () => {
         try {
