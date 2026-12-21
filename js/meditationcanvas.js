@@ -32,6 +32,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Aurora-like waves data
   let t = 0;
   let frameCount = 0;
+  let meditationStartTime = 0;
 
   // NEW: Neurons and biophotons data
   const neurons = Array.from({ length: isMobile() ? 7 : 13 }).map(() => ({
@@ -712,7 +713,7 @@ function drawNeurons() {
   }
 
 
-// Draw Cosmic energy as flowing particles moving upward
+// Draw Cosmic energy flowing DOWN from crown to root
 function drawCosmicEnergy() {
   const centerX = canvas.width / 2;
   const waveWidth = 35; // Width of the energy flow
@@ -741,7 +742,7 @@ function drawCosmicEnergy() {
   // Update and draw particles
   window.cosmicParticles.forEach(particle => {
     // Move particle upward
-    particle.y += particle.speed;
+    particle.y += particle.speed * 0.3;
     particle.life += 0.1;
     particle.oscillation -= 0.05;
     
@@ -813,7 +814,7 @@ if (heightRatio < 0.15) {
 }
 
 // Draw shining silver fluid energy rising from root chakra
-function drawSilverEnergy() {
+function drawSerpentEnergy() {
   const centerX = canvas.width / 2;
   const waveWidth = 25;
   // Dynamically set particle count based on unlocked chakra
@@ -829,12 +830,12 @@ function drawSilverEnergy() {
   ctx.save();
 
   // Dynamically add or remove particles
-  if (!window.silverParticles) {
-    window.silverParticles = [];
+  if (!window.serpentParticles) {
+    window.serpentParticles = [];
   }
   // Add particles if needed
-  while (window.silverParticles.length < particleCount) {
-    window.silverParticles.push({
+  while (window.serpentParticles.length < particleCount) {
+    window.serpentParticles.push({
       x: centerX + (Math.random() - 0.5) * waveWidth,
       y: canvas.height - Math.random() * 100,
       size: Math.random() * 1.5 + 1.2,
@@ -845,11 +846,11 @@ function drawSilverEnergy() {
     });
   }
   // Remove particles if needed
-  while (window.silverParticles.length > particleCount) {
-    window.silverParticles.pop();
+  while (window.serpentParticles.length > particleCount) {
+    window.serpentParticles.pop();
   }
 
-  window.silverParticles.forEach(particle => {
+  window.serpentParticles.forEach(particle => {
     // Move particle upward
     particle.y -= particle.speed;
     particle.life += 0.13;
@@ -1041,12 +1042,16 @@ else if (challengeData.currentDay >= 8) unlockedStrands = 2;
     }
 
   // ADD THIS LINE - Draw kundalini energy
+  // Cosmic energy in yogi + flow mode
+    if (typeof currentMode !== "undefined" && (currentMode === "yogi" || currentMode === "flow") && Date.now() - meditationStartTime >= 11 * 60 * 1000) {
+        drawCosmicEnergy();
+    }
+
     if (typeof currentMode !== "undefined" && currentMode === "yogi") {
-	drawCosmicEnergy();
-	drawSilverEnergy();
-	drawTwelveStrandDNA(ctx, canvas.width/2, canvas.height/2, 90, 30, dnaRotation, challengeData.currentDay);
+        drawSerpentEnergy();
+        drawTwelveStrandDNA(ctx, canvas.width/2, canvas.height/2, 90, 30, dnaRotation, challengeData.currentDay);
     // drawLotusFlower();
-	}
+        }
   
     // NEW: Update and draw neurons and biophotons
     updateNeurons();
@@ -1096,6 +1101,7 @@ for (let i = 0; i < 3; i++) {
   window.startMeditationBackground = function() {
     canvas.style.display = 'block';
     canvas.classList.remove('hidden');
+	meditationStartTime = Date.now();
     // Reset DNA animation for new session
     showDNA = true;
     frameCount = 0;
