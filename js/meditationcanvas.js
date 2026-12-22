@@ -1043,7 +1043,7 @@ else if (challengeData.currentDay >= 8) unlockedStrands = 2;
 
   // ADD THIS LINE - Draw kundalini energy
   // Cosmic energy in yogi + flow mode
-    if (typeof currentMode !== "undefined" && (currentMode === "yogi" || currentMode === "flow") && Date.now() - meditationStartTime >= 11 * 60 * 1000) {
+    if (typeof currentMode !== "undefined" && (currentMode === "yogi" || currentMode === "flow") && Date.now() - meditationStartTime >= 9 * 60 * 1000) {
         drawCosmicEnergy();
     }
 
