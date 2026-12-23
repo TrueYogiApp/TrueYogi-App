@@ -25655,20 +25655,17 @@ if (!resonanceMsg) {
     position: absolute;
     top: 10%;
     left: 0;
-    right: 0;
     font-family: 'Poppins', sans-serif;
     font-size: clamp(1.8rem, 6vw, 2.8rem);  // Increased size
     font-weight: 800;  // Bolder
     opacity: 0.98;
-    padding: 25px 0;   // More padding
+    padding: 25px 0;
     white-space: nowrap;
     z-index: 10001;
-    width: 100%;
+    width: max-content;
     box-sizing: border-box;
-    overflow: hidden;
     animation: scrollMsg 25s linear infinite;
     text-shadow: 0 0 4px #fde68a, 0 0 2px #fde68a;
-    
   `;
   container.appendChild(resonanceMsg);
 
@@ -26214,6 +26211,7 @@ let idlePopupShown = false; // Add this flag
 let omPopupIsAuto = false; // true = auto idle popup, false = manual tap
 
 function showIdlePopup() {
+  if (!earthGridOpen) return;
   if (localStorage.getItem('omHideIdlePopup') === 'true') return;
   const userId = localStorage.getItem('omUserId');
   const userRow = livePresenceRows.find(row => row.user_id === userId);
