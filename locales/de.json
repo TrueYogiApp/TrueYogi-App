@@ -59,8 +59,8 @@
   "flowSessionDuration": "Diese Flusssitzung dauert",
   "meditationInstructions": "Lies die Anleitung, finde einen ruhigen Ort, setze dich mit Anmut und kehre sanft zum Atem in dir zurück.",
   "meditationInstructionsLink": "Lies die <span class=\"text-blue-400 underline cursor-pointer\" onclick=\"toggleMeditationGuide()\">Anleitung</span>, finde einen ruhigen Ort, setze dich mit Anmut und kehre sanft zum Atem in dir zurück.",
-  "welcomeHeadingFirst": "Willkommen, Suchende(r)",
-  "welcomeHeadingReturn": "Willkommen zurück, Suchende(r)",
+  "welcomeHeadingFirst": "Willkommen, Suchender",
+  "welcomeHeadingReturn": "Willkommen zurück, Suchender",
   "welcomeButtonFirst": "Heiligen Raum betreten",
   "welcomeButtonReturn": "Reise fortsetzen",
   "durationMessage": "Du hast deine Seele mit {minutes} {minuteText} Stille genährt",
@@ -718,5 +718,10 @@
 
 "chakra.label.lesson": "Lektion",
 "chakra.label.question": "Innere Frage",
-"chakra.label.practice": "Achtsamkeitsübung"
+"chakra.label.practice": "Achtsamkeitsübung",
+"resonanceBreatheLetGoBeStill": "Atme • Lass los • Sei still",
+"globalResonanceField": "Globales Resonanzfeld",
+"oneInStillness": "Einer in Stille",
+"beStillHoldFlame": "Stille • Hüte die Flamme",
+"countInStillness": "{count} in Stille"
 }

@@ -23672,9 +23672,9 @@ window.updateLiveOmTicker = function(count) {
     count = window.livePresenceRows ? window.livePresenceRows.length : 0;
   }
   let newText;
-  if (count === 1) newText = 'One in Stillness';
-  else if (count === 0) newText = 'Be Still • Hold the Flame';
-  else newText = `${count} in Stillness`;
+  if (count === 1) newText = t('oneInStillness');
+  else if (count === 0) newText = t('beStillHoldFlame');
+  else newText = t('countInStillness').replace('{count}', count);
   
   if (window.lastLiveCount !== null && window.lastLiveCount !== count) {
     textEl.style.animation = 'none';
@@ -25698,13 +25698,13 @@ const soulCount = livePresenceRows.length;
 
 if (isConnected) {
   if (soulCount === 1) {
-    resonanceMsg.textContent = "Breathe • Let Go • Be Still";
+    resonanceMsg.textContent = t('resonanceBreatheLetGoBeStill');
   } else {
     const othersCount = soulCount - 1;
-    resonanceMsg.textContent = "Breathe • Let Go • Be Still";
+    resonanceMsg.textContent = t('resonanceBreatheLetGoBeStill');
   }
 } else {
-  resonanceMsg.textContent = "Breathe • Let Go • Be Still";
+  resonanceMsg.textContent = t('resonanceBreatheLetGoBeStill');
 }
 resonanceMsg.style.display = "";
 
