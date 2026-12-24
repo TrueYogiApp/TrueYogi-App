@@ -5453,31 +5453,34 @@ html.particles-on, body.particles-on {
           </div>
         </div>
 		
-<div class="mb-4">
-  <label id="choose-background-music-label" for="music-choice" class="block text-sm text-gray-400 mb-2">
-    <i class="fas fa-music mr-2"></i>
-    <span id="choose-background-music-text"></span>
-  </label>
-  <div class="relative">
-    <select id="music-choice" class="w-full bg-gray-800 text-white px-4 py-3 rounded-xl appearance-none cursor-pointer border">
-      <option value="music1.m4a">Miracle-cell-regeneration</option>
-      <option value="music2.m4a">Soul-of-the-earth</option>
-      <option value="music3.m4a">Krishna-flute</option>
-      <option value="music4.m4a">Meditation-relaxing</option> 
-      <option value="music5.m4a">Tibetian-bowls</option>
-      <option value="music6.m4a">Ambient-yoga</option>
-      <option value="music7.m4a">Gayatri-mantra</option>
-      <option value="music8.m4a">Lalitha-sahasranamam</option>
-	  <option value="music9.m4a" data-langs="te">Prime-creator-000</option>
-      <option id="music-choice-custom-option" value="__custom__">${t('music.choice.custom')}</option>
-    </select>
-    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-400">
-      <i class="fas fa-chevron-down"></i>
-    </div>
-  </div>
-  <!-- Hidden file input - iOS friendly with multiple accept formats -->
-  <input type="file" id="custom-audio-input" accept=".mp3,.m4a,.wav,.aac,.flac,.ogg,.aiff" style="display: none;">
-</div>
+	<div class="mb-4">
+	  <label id="choose-background-music-label" for="music-choice" class="block text-sm text-gray-400 mb-2">
+		<i class="fas fa-music mr-2"></i>
+		<span id="choose-background-music-text"></span>
+	  </label>
+	  <div class="relative">
+		<select id="music-choice" class="w-full bg-gray-800 text-white px-4 py-3 rounded-xl appearance-none cursor-pointer border">
+		  <option value="music1.m4a">Miracle-cell-regeneration</option>
+		  <option value="music2.m4a">Soul-of-the-earth</option>
+		  <option value="music3.m4a">Krishna-flute</option>
+		  <option value="music4.m4a">Meditation-relaxing</option> 
+		  <option value="music5.m4a">Tibetian-bowls</option>
+		  <option value="music6.m4a">Ambient-yoga</option>
+		  <option value="music7.m4a">Gayatri-mantra</option>
+		  <option value="music8.m4a">Lalitha-sahasranamam</option>
+		  <option value="music9.m4a" data-langs="te">Prime-creator-000</option>
+		  <option value="primecreator-en.mp3" data-langs="en">Prime-creator-000</option>
+		  <option value="primecreator-hi.mp3" data-langs="hi">Prime-creator-000</option>
+		  <option value="primecreator-fr.mp3" data-langs="fr">Prime-creator-000</option>
+		  <option id="music-choice-custom-option" value="__custom__">${t('music.choice.custom')}</option>
+		</select>
+		<div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-400">
+		  <i class="fas fa-chevron-down"></i>
+		</div>
+	  </div>
+	  <!-- Hidden file input - iOS friendly with multiple accept formats -->
+	  <input type="file" id="custom-audio-input" accept=".mp3,.m4a,.wav,.aac,.flac,.ogg,.aiff" style="display: none;">
+	</div>
 
         <div class="flex items-center justify-center mb-6">
           <label class="inline-flex items-center cursor-pointer">
@@ -10006,7 +10009,10 @@ function switchInstallTab(tab) {
 // Define music that require minimum duration
 const MUSIC_MIN_DURATION = {
   'music8.m4a': 1800,    // Lalitha-Sahasranamam - 30+ minutes
-  'music9.m4a': 1800,  
+  'music9.m4a': 1800,
+  'primecreator-en.mp3': 1800,
+  'primecreator-hi.mp3': 1800,
+  'primecreator-fr.mp3': 1800,
   // Add more as needed:
   // 'music7.m4a': 900,  // Gayatri-mantra - 15+ minutes
   // 'music5.m4a': 780,  // Tibetian-bowls - 13+ minutes
