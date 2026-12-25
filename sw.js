@@ -67,12 +67,7 @@ const PERMANENT_ASSETS = [
   '/assets/spaceship.mode.svg',
   '/assets/intention.svg',  
   '/assets/intention2.svg',
-  '/assets/nebula.webp',
-  '/js/walkthrough.js',  
-  '/js/serviceworker.js',  
-  '/js/particles.js',  
-  '/js/meditationguide.js',
-  '/js/meditationcanvas.js'  
+  '/assets/nebula.webp'
 ];
 
 // App files that change more often
@@ -141,7 +136,12 @@ const APP_FILES = [
   '/assets/sacred.lines.it.json',     
   '/assets/sacred.lines.ja.json', 
   '/assets/sacred.lines.pt.json', 
-  '/assets/sacred.lines.ar.json'     
+  '/assets/sacred.lines.ar.json',
+  '/js/walkthrough.js',  
+  '/js/serviceworker.js',  
+  '/js/particles.js',  
+  '/js/meditationguide.js',
+  '/js/meditationcanvas.js'    
 ];
 
 // Helper: sequentially cache audio files
