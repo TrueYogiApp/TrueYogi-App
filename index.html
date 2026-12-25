@@ -4624,7 +4624,6 @@ html.particles-on, body.particles-on {
      Expand the circle
   </a>
 </p>
-
   <div id="barcodeImageContainer" 
      style="
        display: none; 
@@ -4636,13 +4635,37 @@ html.particles-on, body.particles-on {
      ">
     <img src="https://trueyogi.app/assets/QR.png" 
      alt="Scan to open site" 
+     onclick="document.getElementById('barcodePopup').style.display='flex'"
      style="
        width: 100%;
        max-width: 360px;
        height: auto;
        border-radius: 12px;
+       cursor: zoom-in;
      ">
     <p class="text-gray-400 text-sm mt-2">Scan to open TrueYogi</p>
+  </div>
+  
+    <div id="barcodePopup"
+     onclick="this.style.display='none'"
+     style="
+       display: none;
+       position: fixed;
+       inset: 0;
+       z-index: 10002;
+       background: rgba(0,0,0,0.6);
+       backdrop-filter: blur(8px);
+       -webkit-backdrop-filter: blur(8px);
+       align-items: center;
+       justify-content: center;
+     ">
+    <img src="https://trueyogi.app/assets/QR.png"
+      alt="Scan to open site"
+      style="
+        width: min(90vw, 420px);
+        height: auto;
+        border-radius: 16px;
+      ">
   </div>
 </div>
 
