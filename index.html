@@ -3599,7 +3599,7 @@ img.allow-save{
 }
 
 
-/* Gold scrollbar - Firefox only */
+/* Normal yellow scrollbar */
 @supports not selector(::-webkit-scrollbar) {
     * {
     scrollbar-width: thin;
@@ -3607,13 +3607,27 @@ img.allow-save{
   }
 }
 ::-webkit-scrollbar {
-  width: 18px;
+  width: 10px;
   height: 10px;
 }
 ::-webkit-scrollbar-track {
   background: #1e293b;
 }
 ::-webkit-scrollbar-thumb {
+  background: #eab308;
+  border-radius: 8px;
+  border: 2px solid #1e293b;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #facc15;
+}
+
+/* Trident scrollbar - only in OM */
+html.om-active ::-webkit-scrollbar {
+  width: 18px;
+  height: 10px;
+}
+html.om-active ::-webkit-scrollbar-thumb {
   background:
     linear-gradient(#fde68a, #b8860b) 1px 6px / 4px 24px no-repeat,
     linear-gradient(#fff3c4, #eab308) 50% 0 / 4px 32px no-repeat,
@@ -3622,8 +3636,9 @@ img.allow-save{
     linear-gradient(#eab308, #b8860b) 4px 32px / 10px 3px no-repeat,
     linear-gradient(90deg, transparent 33%, #b8860b 33%, #fde68a 50%, #eab308 67%, transparent 67%);
   border-radius: 0;
+  border: none;
 }
-::-webkit-scrollbar-thumb:hover {
+html.om-active ::-webkit-scrollbar-thumb:hover {
   background:
     linear-gradient(#fff3c4, #eab308) 1px 6px / 4px 24px no-repeat,
     linear-gradient(#ffffff, #facc15) 50% 0 / 4px 32px no-repeat,
@@ -3633,11 +3648,42 @@ img.allow-save{
     linear-gradient(90deg, transparent 33%, #eab308 33%, #fff3c4 50%, #facc15 67%, transparent 67%);
 }
 
-/* Mobile gold scrollbar */
+/* Mobile normal yellow */
 @media (pointer: coarse) {
     * {
     scrollbar-width: thin;
     scrollbar-color: #eab308 #1e293b;
+  }
+}
+
+#mobileTrident {
+  display: none;
+}
+
+/* Mobile trident - only in OM */
+@media (pointer: coarse) {
+  html.om-active, html.om-active body, html.om-active * { scrollbar-width: none; }
+  html.om-active::-webkit-scrollbar,
+  html.om-active body::-webkit-scrollbar,
+  html.om-active ::-webkit-scrollbar { width: 0; height: 0; display: none; }
+  html.om-active #mobileTrident {
+    display: block;
+    position: fixed;
+    right: 2px;
+    top: 0;
+    width: 18px;
+    height: 400px;
+    z-index: 10003;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    background:
+      linear-gradient(#fde68a, #b8860b) 1px 6px / 4px 24px no-repeat,
+      linear-gradient(#fff3c4, #eab308) 50% 0 / 4px 32px no-repeat,
+      linear-gradient(#fde68a, #b8860b) calc(100% - 1px) 6px / 4px 24px no-repeat,
+      linear-gradient(#fde68a, #b8860b) 1px 26px / 16px 4px no-repeat,
+      linear-gradient(#eab308, #b8860b) 4px 32px / 10px 3px no-repeat,
+      linear-gradient(90deg, transparent 33%, #b8860b 33%, #fde68a 50%, #eab308 67%, transparent 67%);
   }
 }
 
@@ -6364,6 +6410,10 @@ img.allow-save{
     </div>
 </div>
 
+  <!-- Trident scroll bar -->
+<div id="mobileTrident"></div>
+
+
 <div id="dashboard-panel" style="
   display: none;
   position: fixed; left: 0; top: 0;
@@ -8828,6 +8878,60 @@ function closeEncouragementModal() {
       challengeStreak: 0 // Add this line
     };
 
+
+
+/// GOLD TRIDENT SCROLL BAR ///
+(function() {
+  const trident = document.getElementById('mobileTrident');
+  if (!trident) return;
+  let hideTimer;
+  let wasInOm = null;
+
+  function updateTridentMode() {
+    const isInOm = !!localStorage.getItem('omPresenceId');
+    if (isInOm === wasInOm) return;
+    wasInOm = isInOm;
+
+    document.documentElement.classList.toggle('om-active', isInOm);
+    if (!isInOm) trident.style.opacity = '0';
+
+    const root = document.documentElement;
+    root.style.overflowY = 'hidden';
+    document.body.style.overflowY = 'hidden';
+    requestAnimationFrame(() => {
+      root.style.overflowY = '';
+      document.body.style.overflowY = '';
+      window.scrollBy(0, 1);
+      window.scrollBy(0, -1);
+    });
+  }
+  updateTridentMode();
+  setInterval(updateTridentMode, 1000);
+
+  function moveTrident(e) {
+    if (!document.documentElement.classList.contains('om-active')) return;
+
+    const el = (e && e.target && e.target !== document)
+      ? e.target
+      : document.documentElement;
+
+    const isPage = el === document.documentElement || el === document.body;
+    const scrollTop = isPage ? window.scrollY : el.scrollTop;
+    const clientHeight = isPage ? window.innerHeight : el.clientHeight;
+    const maxScroll = el.scrollHeight - clientHeight;
+    if (maxScroll <= 0) { trident.style.opacity = '0'; return; }
+
+    const progress = scrollTop / maxScroll;
+    const y = progress * (window.innerHeight - trident.offsetHeight);
+    trident.style.transform = `translateY(${y}px)`;
+    trident.style.opacity = '1';
+
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => trident.style.opacity = '0', 1200);
+  }
+
+  document.addEventListener('scroll', moveTrident, { passive: true, capture: true });
+})();
 
 
 /// MUSIC BASED ON LANG ///
