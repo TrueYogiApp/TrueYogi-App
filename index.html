@@ -3599,26 +3599,48 @@ img.allow-save{
 }
 
 
-/* Gold scrollbar */
-* {
-  scrollbar-width: thin;
-  scrollbar-color: #eab308 #1e293b;
+/* Gold scrollbar - Firefox only */
+@supports not selector(::-webkit-scrollbar) {
+    * {
+    scrollbar-width: thin;
+    scrollbar-color: #eab308 #1e293b;
+  }
 }
 ::-webkit-scrollbar {
-  width: 10px;
+  width: 18px;
   height: 10px;
 }
 ::-webkit-scrollbar-track {
   background: #1e293b;
 }
 ::-webkit-scrollbar-thumb {
-  background: #eab308;
-  border-radius: 8px;
-  border: 2px solid #1e293b;
+  background:
+    linear-gradient(#fde68a, #b8860b) 1px 6px / 4px 24px no-repeat,
+    linear-gradient(#fff3c4, #eab308) 50% 0 / 4px 32px no-repeat,
+    linear-gradient(#fde68a, #b8860b) calc(100% - 1px) 6px / 4px 24px no-repeat,
+    linear-gradient(#fde68a, #b8860b) 1px 26px / 16px 4px no-repeat,
+    linear-gradient(#eab308, #b8860b) 4px 32px / 10px 3px no-repeat,
+    linear-gradient(90deg, transparent 33%, #b8860b 33%, #fde68a 50%, #eab308 67%, transparent 67%);
+  border-radius: 0;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #facc15;
+  background:
+    linear-gradient(#fff3c4, #eab308) 1px 6px / 4px 24px no-repeat,
+    linear-gradient(#ffffff, #facc15) 50% 0 / 4px 32px no-repeat,
+    linear-gradient(#fff3c4, #eab308) calc(100% - 1px) 6px / 4px 24px no-repeat,
+    linear-gradient(#fff3c4, #eab308) 1px 26px / 16px 4px no-repeat,
+    linear-gradient(#facc15, #b8860b) 4px 32px / 10px 3px no-repeat,
+    linear-gradient(90deg, transparent 33%, #eab308 33%, #fff3c4 50%, #facc15 67%, transparent 67%);
 }
+
+/* Mobile gold scrollbar */
+@media (pointer: coarse) {
+    * {
+    scrollbar-width: thin;
+    scrollbar-color: #eab308 #1e293b;
+  }
+}
+
 
 </style>
   
