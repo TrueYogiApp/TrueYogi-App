@@ -3680,26 +3680,25 @@ html.om-active ::-webkit-scrollbar-thumb:hover {
   ::-webkit-scrollbar { width: 0; height: 0; display: none; }
 
   #mobileTrident {
-    display: block;
+    display: none;
     position: fixed;
-    right: 5px;
+    right: 2px;
     top: 0;
-    width: 8px;
+    width: 18px;
     height: 555px;
     z-index: 10003;
     pointer-events: none;
     opacity: 0;
     transition: opacity 0.3s ease;
-    background: #eab308;
-    border-radius: 999px;
   }
 
-  html.om-active #mobileTrident {
-	  right: 2px;
-	  width: 18px;
-	  height: 555px;
-	  border-radius: 0;
-	  filter: drop-shadow(0 0 4px rgba(234,179,8,0.65));
+html.om-active #mobileTrident {
+  display: block;
+  right: 2px;
+  width: 18px;
+  height: 555px;
+  border-radius: 0;
+  filter: drop-shadow(0 0 4px rgba(234,179,8,0.65));
     background:
       linear-gradient(135deg, transparent 50%, #fff3c4 50%) 1px 2px / 2px 6px no-repeat,
       linear-gradient(225deg, transparent 50%, #b8860b 50%) 3px 2px / 2px 6px no-repeat,
