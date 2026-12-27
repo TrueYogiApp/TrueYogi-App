@@ -23657,29 +23657,47 @@ async function breathSave(count, secs) {
   breathShowHistory();
 }
 
+function breathRemoveBest(key) {
+  if (!confirm('Remove this best?')) return;
+  const hidden = JSON.parse(localStorage.getItem('breathHidden') || '[]');
+  hidden.push(key);
+  localStorage.setItem('breathHidden', JSON.stringify(hidden));
+  breathShowHistory();
+}
+
 async function breathShowHistory() {
   const box = document.getElementById('breath-history');
   if (!box) return;
   let rows = [];
   try {
-    const r = await fetch('https://trueyogi-backend-knkq.onrender.com/api/breath-sessions?user_id=' + localStorage.getItem('omUserId'));
+    const r = await fetch('https://trueyogi-backend-test.onrender.com/api/breath-sessions?user_id=' + localStorage.getItem('omUserId'));
     rows = await r.json();
     if (!Array.isArray(rows)) rows = [];
   } catch(e) {
     rows = JSON.parse(localStorage.getItem('breathHistory') || '[]').slice(0, 5);
   }
+
+  // Remove hidden sessions
+  const hidden = JSON.parse(localStorage.getItem('breathHidden') || '[]');
+  const keyOf = r => String(r.id || (r.created_at + '_' + r.duration_seconds + '_' + r.breath_count));
+  rows = rows.filter(r => !hidden.includes(keyOf(r)));
+
   if (!rows.length) { box.innerHTML = ''; return; }
 
   // Best = longest session = deepest
   let best = rows[0];
-  rows.forEach(r => { if (r.duration_seconds > best.duration_seconds) best = r; });
+  rows.forEach(r => {
+    if ((r.duration_seconds / r.breath_count) > (best.duration_seconds / best.breath_count)) best = r;
+  });
   const bestDate = new Date(best.created_at).toLocaleDateString([], { day:'numeric', month:'short', year:'numeric' });
   const targetBreaths = best.breath_count + 1;
 
   box.innerHTML =
-    '<div style="background:rgba(255,215,0,0.10);border:1px solid rgba(255,215,0,0.4);border-radius:10px;padding:10px;margin-bottom:10px;text-align:center;">'
+    '<div style="background:rgba(255,215,0,0.10);border:1px solid rgba(255,215,0,0.4);border-radius:10px;padding:10px;margin-bottom:10px;text-align:center;position:relative;">'
+    + '<button onclick="breathRemoveBest(\'' + keyOf(best) + '\')" style="position:absolute;top:4px;right:8px;background:none;border:none;color:#ef4444;font-size:1.1em;font-weight:800;cursor:pointer;">✕</button>'
     + '<div style="color:#fde68a;font-size:0.85em;letter-spacing:1px;">✦ YOUR BEST ✦</div>'
     + '<div style="color:#fff;font-size:1.1em;font-weight:800;margin:4px 0;">' + best.breath_count + ' ' + (best.breath_count === 1 ? 'breath' : 'breaths') + ' • ' + Math.floor(best.duration_seconds/60) + 'm ' + (best.duration_seconds%60) + 's</div>'
+    + '<div style="color:#fde68a;font-size:0.9em;">' + (best.duration_seconds / best.breath_count).toFixed(1) + ' sec / breath</div>'	
     + '<div style="font-size:0.85em;">' + bestDate + '</div>'
     + '</div>'
     + '<div style="color:#fde68a;margin-bottom:4px;">Recent • Longer = deeper</div>' + rows.slice(0, 5).map(r => {
