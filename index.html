@@ -3682,21 +3682,24 @@ html.om-active ::-webkit-scrollbar-thumb:hover {
   #mobileTrident {
     display: block;
     position: fixed;
-    right: 2px;
+    right: 5px;
     top: 0;
-    width: 18px;
+    width: 8px;
     height: 555px;
     z-index: 10003;
     pointer-events: none;
     opacity: 0;
     transition: opacity 0.3s ease;
-    background:
-      linear-gradient(90deg, transparent 33%, #eab308 33%, #eab308 67%, transparent 67%);
+    background: #eab308;
+    border-radius: 999px;
   }
 
   html.om-active #mobileTrident {
-    height: 555px;
-    filter: drop-shadow(0 0 4px rgba(234,179,8,0.65));
+	  right: 2px;
+	  width: 18px;
+	  height: 555px;
+	  border-radius: 0;
+	  filter: drop-shadow(0 0 4px rgba(234,179,8,0.65));
     background:
       linear-gradient(135deg, transparent 50%, #fff3c4 50%) 1px 2px / 2px 6px no-repeat,
       linear-gradient(225deg, transparent 50%, #b8860b 50%) 3px 2px / 2px 6px no-repeat,
@@ -3712,7 +3715,6 @@ html.om-active ::-webkit-scrollbar-thumb:hover {
       linear-gradient(90deg, transparent 33%, #8a5a00 33%, #eab308 42%, #fff3c4 50%, #eab308 58%, #8a5a00 67%, transparent 67%);
   }
 }
-
 
 
 </style>
