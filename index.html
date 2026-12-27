@@ -8919,18 +8919,34 @@ function closeEncouragementModal() {
     return !!localStorage.getItem('omPresenceId');
   }
 
+  function isMeditating() {
+    const s = localStorage.getItem('activeSession');
+    if (s && s !== 'null') return true;
+
+    const complete = document.getElementById('complete-section');
+    if (complete && !complete.classList.contains('hidden')) return true;
+
+    return false;
+  }
+
   function applyMode() {
-    document.documentElement.classList.toggle('om-active', isInOm() && revealed);
+    document.documentElement.classList.toggle(
+      'om-active',
+      isInOm() && revealed && !isMeditating()
+    );
+    if (isMeditating()) trident.style.opacity = '0';
   }
 
   function checkOm() {
-    if (!isInOm()) revealed = false;
+    if (!isInOm() || isMeditating()) revealed = false;
     applyMode();
   }
   checkOm();
   setInterval(checkOm, 1000);
 
   function moveTrident(e) {
+    if (isMeditating()) return;
+
     if (isInOm() && !revealed) {
       revealed = true;
       applyMode();
