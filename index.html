@@ -3599,7 +3599,7 @@ img.allow-save{
 }
 
 
-/* Normal yellow scrollbar */
+/* NORMAL YELLOW SCROLLBAR */
 @supports not selector(::-webkit-scrollbar) {
     * {
     scrollbar-width: thin;
@@ -3629,23 +3629,35 @@ html.om-active ::-webkit-scrollbar {
 }
 html.om-active ::-webkit-scrollbar-thumb {
   background:
-    linear-gradient(#fde68a, #b8860b) 1px 6px / 4px 24px no-repeat,
-    linear-gradient(#fff3c4, #eab308) 50% 0 / 4px 32px no-repeat,
-    linear-gradient(#fde68a, #b8860b) calc(100% - 1px) 6px / 4px 24px no-repeat,
-    linear-gradient(#fde68a, #b8860b) 1px 26px / 16px 4px no-repeat,
-    linear-gradient(#eab308, #b8860b) 4px 32px / 10px 3px no-repeat,
-    linear-gradient(90deg, transparent 33%, #b8860b 33%, #fde68a 50%, #eab308 67%, transparent 67%);
+    linear-gradient(135deg, transparent 50%, #fff3c4 50%) 1px 2px / 2px 6px no-repeat,
+    linear-gradient(225deg, transparent 50%, #b8860b 50%) 3px 2px / 2px 6px no-repeat,
+    linear-gradient(135deg, transparent 50%, #ffffff 50%) 7px 0 / 2px 8px no-repeat,
+    linear-gradient(225deg, transparent 50%, #eab308 50%) 9px 0 / 2px 8px no-repeat,
+    linear-gradient(135deg, transparent 50%, #fff3c4 50%) 13px 2px / 2px 6px no-repeat,
+    linear-gradient(225deg, transparent 50%, #b8860b 50%) 15px 2px / 2px 6px no-repeat,
+    linear-gradient(90deg, #8a5a00, #fde68a 45%, #fff3c4 50%, #b8860b) 1px 8px / 4px 22px no-repeat,
+    linear-gradient(90deg, #8a5a00, #fff3c4 45%, #ffffff 50%, #eab308) 50% 8px / 4px 24px no-repeat,
+    linear-gradient(90deg, #8a5a00, #fde68a 45%, #fff3c4 50%, #b8860b) calc(100% - 1px) 8px / 4px 22px no-repeat,
+    linear-gradient(#fff3c4, #eab308 45%, #8a5a00) 1px 26px / 16px 4px no-repeat,
+    linear-gradient(#fde68a, #8a5a00) 4px 32px / 10px 3px no-repeat,
+    linear-gradient(90deg, transparent 33%, #8a5a00 33%, #eab308 42%, #fff3c4 50%, #eab308 58%, #8a5a00 67%, transparent 67%);
   border-radius: 0;
   border: none;
 }
 html.om-active ::-webkit-scrollbar-thumb:hover {
   background:
-    linear-gradient(#fff3c4, #eab308) 1px 6px / 4px 24px no-repeat,
-    linear-gradient(#ffffff, #facc15) 50% 0 / 4px 32px no-repeat,
-    linear-gradient(#fff3c4, #eab308) calc(100% - 1px) 6px / 4px 24px no-repeat,
-    linear-gradient(#fff3c4, #eab308) 1px 26px / 16px 4px no-repeat,
-    linear-gradient(#facc15, #b8860b) 4px 32px / 10px 3px no-repeat,
-    linear-gradient(90deg, transparent 33%, #eab308 33%, #fff3c4 50%, #facc15 67%, transparent 67%);
+    linear-gradient(135deg, transparent 50%, #ffffff 50%) 1px 2px / 2px 6px no-repeat,
+    linear-gradient(225deg, transparent 50%, #eab308 50%) 3px 2px / 2px 6px no-repeat,
+    linear-gradient(135deg, transparent 50%, #ffffff 50%) 7px 0 / 2px 8px no-repeat,
+    linear-gradient(225deg, transparent 50%, #facc15 50%) 9px 0 / 2px 8px no-repeat,
+    linear-gradient(135deg, transparent 50%, #ffffff 50%) 13px 2px / 2px 6px no-repeat,
+    linear-gradient(225deg, transparent 50%, #eab308 50%) 15px 2px / 2px 6px no-repeat,
+    linear-gradient(90deg, #b8860b, #fff3c4 45%, #ffffff 50%, #eab308) 1px 8px / 4px 22px no-repeat,
+    linear-gradient(90deg, #b8860b, #ffffff 45%, #ffffff 50%, #facc15) 50% 8px / 4px 24px no-repeat,
+    linear-gradient(90deg, #b8860b, #fff3c4 45%, #ffffff 50%, #eab308) calc(100% - 1px) 8px / 4px 22px no-repeat,
+    linear-gradient(#ffffff, #facc15 45%, #b8860b) 1px 26px / 16px 4px no-repeat,
+    linear-gradient(#fff3c4, #b8860b) 4px 32px / 10px 3px no-repeat,
+    linear-gradient(90deg, transparent 33%, #b8860b 33%, #facc15 42%, #ffffff 50%, #facc15 58%, #b8860b 67%, transparent 67%);
 }
 
 /* Mobile normal yellow */
@@ -3656,17 +3668,18 @@ html.om-active ::-webkit-scrollbar-thumb:hover {
   }
 }
 
+/* Mobile fake scrollbar - yellow normally, trident in OM */
 #mobileTrident {
   display: none;
 }
 
-/* Mobile trident - only in OM */
 @media (pointer: coarse) {
-  html.om-active, html.om-active body, html.om-active * { scrollbar-width: none; }
-  html.om-active::-webkit-scrollbar,
-  html.om-active body::-webkit-scrollbar,
-  html.om-active ::-webkit-scrollbar { width: 0; height: 0; display: none; }
-  html.om-active #mobileTrident {
+  html, body, * { scrollbar-width: none; }
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar,
+  ::-webkit-scrollbar { width: 0; height: 0; display: none; }
+
+  #mobileTrident {
     display: block;
     position: fixed;
     right: 2px;
@@ -3678,14 +3691,28 @@ html.om-active ::-webkit-scrollbar-thumb:hover {
     opacity: 0;
     transition: opacity 0.3s ease;
     background:
-      linear-gradient(#fde68a, #b8860b) 1px 6px / 4px 24px no-repeat,
-      linear-gradient(#fff3c4, #eab308) 50% 0 / 4px 32px no-repeat,
-      linear-gradient(#fde68a, #b8860b) calc(100% - 1px) 6px / 4px 24px no-repeat,
-      linear-gradient(#fde68a, #b8860b) 1px 26px / 16px 4px no-repeat,
-      linear-gradient(#eab308, #b8860b) 4px 32px / 10px 3px no-repeat,
-      linear-gradient(90deg, transparent 33%, #b8860b 33%, #fde68a 50%, #eab308 67%, transparent 67%);
+      linear-gradient(90deg, transparent 33%, #eab308 33%, #eab308 67%, transparent 67%);
+  }
+
+  html.om-active #mobileTrident {
+    height: 555px;
+    filter: drop-shadow(0 0 4px rgba(234,179,8,0.65));
+    background:
+      linear-gradient(135deg, transparent 50%, #fff3c4 50%) 1px 2px / 2px 6px no-repeat,
+      linear-gradient(225deg, transparent 50%, #b8860b 50%) 3px 2px / 2px 6px no-repeat,
+      linear-gradient(135deg, transparent 50%, #ffffff 50%) 7px 0 / 2px 8px no-repeat,
+      linear-gradient(225deg, transparent 50%, #eab308 50%) 9px 0 / 2px 8px no-repeat,
+      linear-gradient(135deg, transparent 50%, #fff3c4 50%) 13px 2px / 2px 6px no-repeat,
+      linear-gradient(225deg, transparent 50%, #b8860b 50%) 15px 2px / 2px 6px no-repeat,
+      linear-gradient(90deg, #8a5a00, #fde68a 45%, #fff3c4 50%, #b8860b) 1px 8px / 4px 22px no-repeat,
+      linear-gradient(90deg, #8a5a00, #fff3c4 45%, #ffffff 50%, #eab308) 50% 8px / 4px 24px no-repeat,
+      linear-gradient(90deg, #8a5a00, #fde68a 45%, #fff3c4 50%, #b8860b) calc(100% - 1px) 8px / 4px 22px no-repeat,
+      linear-gradient(#fff3c4, #eab308 45%, #8a5a00) 1px 26px / 16px 4px no-repeat,
+      linear-gradient(#fde68a, #8a5a00) 4px 32px / 10px 3px no-repeat,
+      linear-gradient(90deg, transparent 33%, #8a5a00 33%, #eab308 42%, #fff3c4 50%, #eab308 58%, #8a5a00 67%, transparent 67%);
   }
 }
+
 
 
 </style>
@@ -8885,31 +8912,28 @@ function closeEncouragementModal() {
   const trident = document.getElementById('mobileTrident');
   if (!trident) return;
   let hideTimer;
-  let wasInOm = null;
+  let revealed = false;
 
-  function updateTridentMode() {
-    const isInOm = !!localStorage.getItem('omPresenceId');
-    if (isInOm === wasInOm) return;
-    wasInOm = isInOm;
-
-    document.documentElement.classList.toggle('om-active', isInOm);
-    if (!isInOm) trident.style.opacity = '0';
-
-    const root = document.documentElement;
-    root.style.overflowY = 'hidden';
-    document.body.style.overflowY = 'hidden';
-    requestAnimationFrame(() => {
-      root.style.overflowY = '';
-      document.body.style.overflowY = '';
-      window.scrollBy(0, 1);
-      window.scrollBy(0, -1);
-    });
+  function isInOm() {
+    return !!localStorage.getItem('omPresenceId');
   }
-  updateTridentMode();
-  setInterval(updateTridentMode, 1000);
+
+  function applyMode() {
+    document.documentElement.classList.toggle('om-active', isInOm() && revealed);
+  }
+
+  function checkOm() {
+    if (!isInOm()) revealed = false;
+    applyMode();
+  }
+  checkOm();
+  setInterval(checkOm, 1000);
 
   function moveTrident(e) {
-    if (!document.documentElement.classList.contains('om-active')) return;
+    if (isInOm() && !revealed) {
+      revealed = true;
+      applyMode();
+    }
 
     const el = (e && e.target && e.target !== document)
       ? e.target
