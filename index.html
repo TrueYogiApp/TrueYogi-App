@@ -23670,7 +23670,7 @@ async function breathShowHistory() {
   if (!box) return;
   let rows = [];
   try {
-    const r = await fetch('https://trueyogi-backend-test.onrender.com/api/breath-sessions?user_id=' + localStorage.getItem('omUserId'));
+    const r = await fetch('https://trueyogi-backend-knkq.onrender.com/api/breath-sessions?user_id=' + localStorage.getItem('omUserId'));
     rows = await r.json();
     if (!Array.isArray(rows)) rows = [];
   } catch(e) {
