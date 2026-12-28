@@ -3720,6 +3720,7 @@ html.om-active #mobileTrident {
     bottom: 0;
     width: 3px;
     height: 0;
+	opacity: 0;
     border-radius: 2px;
     background: linear-gradient(to top,
       #ef4444 0 14.28%,
@@ -3736,13 +3737,19 @@ html.om-active #mobileTrident {
     0 0 8px rgba(239,68,68,0.85),
     0 0 16px rgba(234,179,8,0.55),
     0 0 24px rgba(168,85,247,0.55);
-    transition: height 0.5s ease;
+    transition: height 0.5s ease, opacity 0.2s ease;
   }
-  #mobileTrident.fluid-on #mobileTridentFluid {
-    height: calc(100% - 34px);
-    transition: height 210s linear 30s;
-    animation: fluidGlow 2s ease-in-out infinite alternate;
-  }
+#mobileTrident.fluid-on #mobileTridentFluid {
+  height: calc(100% - 34px);
+  opacity: 1;
+  transition: height 210s linear 30s, opacity 0s linear 30s;
+  animation: fluidGlow 2s ease-in-out infinite alternate;
+}
+#mobileTrident.fluid-reset #mobileTridentFluid {
+  transition: none !important;
+  height: 0 !important;
+  opacity: 0 !important;
+}
   @keyframes fluidGlow {
     from { filter: brightness(1) saturate(1.2); }
     to   { filter: brightness(1.45) saturate(1.8); }
@@ -9003,14 +9010,36 @@ function closeEncouragementModal() {
 
   function startFluid() {
     if (!isInOm() || !revealed || isMeditating()) return;
-    trident.classList.add('fluid-on');
-    clearTimeout(fluidTimer);
+    if (fluidStarting || trident.classList.contains('fluid-on')) return;
+    fluidStarting = true;
+
+    trident.classList.add('fluid-reset');
+    trident.classList.remove('fluid-on', 'fluid-top');
+    void trident.offsetHeight;
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        fluidStarting = false;
+        if (!touching || !isInOm() || !revealed || isMeditating()) {
+          trident.classList.remove('fluid-reset');
+          return;
+        }
+        trident.classList.remove('fluid-reset');
+        void trident.offsetHeight;
+        trident.classList.add('fluid-on');
+        clearTimeout(fluidTimer);
         fluidTimer = setTimeout(() => trident.classList.add('fluid-top'), 240000);
+      });
+    });
   }
 
   function stopFluid() {
+    fluidStarting = false;
     clearTimeout(fluidTimer);
+    trident.classList.add('fluid-reset');
     trident.classList.remove('fluid-on', 'fluid-top');
+    void trident.offsetHeight;
+    requestAnimationFrame(() => trident.classList.remove('fluid-reset'));
   }
 
   window.addEventListener('touchstart', () => {
