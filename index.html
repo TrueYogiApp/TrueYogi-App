@@ -3599,7 +3599,7 @@ img.allow-save{
 }
 
 
-/* NORMAL YELLOW SCROLLBAR */
+/* Normal yellow scrollbar */
 @supports not selector(::-webkit-scrollbar) {
     * {
     scrollbar-width: thin;
@@ -3713,8 +3713,63 @@ html.om-active #mobileTrident {
       linear-gradient(#fde68a, #8a5a00) 4px 32px / 10px 3px no-repeat,
       linear-gradient(90deg, transparent 33%, #8a5a00 33%, #eab308 42%, #fff3c4 50%, #eab308 58%, #8a5a00 67%, transparent 67%);
   }
+  
+  #mobileTridentFluid {
+    position: absolute;
+    left: 7.5px;
+    bottom: 0;
+    width: 3px;
+    height: 0;
+    border-radius: 2px;
+    background: linear-gradient(to top,
+      #ef4444 0 14.28%,
+      #f97316 14.28% 28.57%,
+      #eab308 28.57% 42.85%,
+      #22c55e 42.85% 57.14%,
+      #06b6d4 57.14% 71.42%,
+      #3b82f6 71.42% 85.71%,
+      #a855f7 85.71% 100%);
+    background-size: 2px 521px;
+    background-position: bottom;
+    background-repeat: no-repeat;
+  box-shadow:
+    0 0 8px rgba(239,68,68,0.85),
+    0 0 16px rgba(234,179,8,0.55),
+    0 0 24px rgba(168,85,247,0.55);
+    transition: height 0.5s ease;
+  }
+  #mobileTrident.fluid-on #mobileTridentFluid {
+    height: calc(100% - 34px);
+    transition: height 210s linear 30s;
+    animation: fluidGlow 2s ease-in-out infinite alternate;
+  }
+  @keyframes fluidGlow {
+    from { filter: brightness(1) saturate(1.2); }
+    to   { filter: brightness(1.45) saturate(1.8); }
+  }
+  #mobileTridentTop {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 18px;
+    height: 35px;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+    background:
+      linear-gradient(#a855f7, #a855f7) 1px 8px / 4px 22px no-repeat,
+      linear-gradient(#22c55e, #22c55e) 50% 8px / 4px 24px no-repeat,
+      linear-gradient(#ef4444, #ef4444) calc(100% - 1px) 8px / 4px 22px no-repeat,
+      linear-gradient(90deg, #a855f7, #3b82f6, #22c55e, #eab308, #f97316, #ef4444) 1px 26px / 16px 4px no-repeat;
+  }
+  #mobileTrident.fluid-top #mobileTridentTop {
+    opacity: 1;
+    animation: tridentRainbow 3s linear infinite;
+  }
+  @keyframes tridentRainbow {
+    from { filter: hue-rotate(0deg) drop-shadow(0 0 5px rgba(168,85,247,0.85)); }
+    to   { filter: hue-rotate(360deg) drop-shadow(0 0 5px rgba(168,85,247,0.85)); }
+  }
 }
-
 
 </style>
   
@@ -6439,8 +6494,10 @@ html.om-active #mobileTrident {
 </div>
 
   <!-- Trident scroll bar -->
-<div id="mobileTrident"></div>
-
+<div id="mobileTrident">
+  <div id="mobileTridentFluid"></div>
+  <div id="mobileTridentTop"></div>
+</div>
 
 <div id="dashboard-panel" style="
   display: none;
@@ -8913,7 +8970,9 @@ function closeEncouragementModal() {
   const trident = document.getElementById('mobileTrident');
   if (!trident) return;
   let hideTimer;
+  let fluidTimer;
   let revealed = false;
+  let touching = false;
 
   function isInOm() {
     return !!localStorage.getItem('omPresenceId');
@@ -8922,10 +8981,8 @@ function closeEncouragementModal() {
   function isMeditating() {
     const s = localStorage.getItem('activeSession');
     if (s && s !== 'null') return true;
-
     const complete = document.getElementById('complete-section');
     if (complete && !complete.classList.contains('hidden')) return true;
-
     return false;
   }
 
@@ -8944,12 +9001,39 @@ function closeEncouragementModal() {
   checkOm();
   setInterval(checkOm, 1000);
 
+  function startFluid() {
+    if (!isInOm() || !revealed || isMeditating()) return;
+    trident.classList.add('fluid-on');
+    clearTimeout(fluidTimer);
+        fluidTimer = setTimeout(() => trident.classList.add('fluid-top'), 240000);
+  }
+
+  function stopFluid() {
+    clearTimeout(fluidTimer);
+    trident.classList.remove('fluid-on', 'fluid-top');
+  }
+
+  window.addEventListener('touchstart', () => {
+    touching = true;
+    clearTimeout(hideTimer);
+    startFluid();
+  }, { passive: true });
+
+  function endTouch() {
+    touching = false;
+    stopFluid();
+    hideTimer = setTimeout(() => trident.style.opacity = '0', 1200);
+  }
+  window.addEventListener('touchend', endTouch, { passive: true });
+  window.addEventListener('touchcancel', endTouch, { passive: true });
+
   function moveTrident(e) {
     if (isMeditating()) return;
 
     if (isInOm() && !revealed) {
       revealed = true;
       applyMode();
+      if (touching) startFluid();
     }
 
     const el = (e && e.target && e.target !== document)
@@ -8968,7 +9052,9 @@ function closeEncouragementModal() {
     trident.style.opacity = '1';
 
     clearTimeout(hideTimer);
-    hideTimer = setTimeout(() => trident.style.opacity = '0', 1200);
+    if (!touching) {
+      hideTimer = setTimeout(() => trident.style.opacity = '0', 1200);
+    }
   }
 
   document.addEventListener('scroll', moveTrident, { passive: true, capture: true });
